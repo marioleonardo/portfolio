@@ -4,7 +4,7 @@ import Contact from './Contact';
 import Location from './Location';
 import Tools from './Tools';
 import { NAME, DESIGNATION, SOCIAL_LINKS } from '../../../constants/constants';
-import profile from '../../../public/images/osama.jpg';
+import profile from '../../../public/images/mario.jpg';
 
 const Intro = () => (
   <>
@@ -21,7 +21,7 @@ const Intro = () => (
       <Tools />
       <Contact />
       <div className='pt-6'>
-        <a href='/mario_attrovio-resume.pdf' target='_blank' rel='noreferrer' className='button-secondary w-full'>
+        <a href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/mario_attrovio-resume.pdf`} target='_blank' rel='noreferrer' className='button-secondary w-full'>
           <FaDownload aria-hidden /> Download resume
         </a>
       </div>

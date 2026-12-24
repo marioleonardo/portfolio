@@ -11,7 +11,7 @@ export default function Seo({ page }) {
       <meta property='og:title' content={title} />
       <meta property='og:description' content={HEADLINE} />
       <meta property='og:type' content='website' />
-      <link rel='icon' href='/favicon.ico' />
+      <link rel='icon' href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/favicon.ico`} />
     </Head>
   );
 }

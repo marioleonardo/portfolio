@@ -18,9 +18,17 @@ const expertise = [
         id: 3,
         title: 'Github',
         desc: "GitHub is essential for version control and collaboration. Its intuitive interface and features like pull requests and issue tracking simplify the process. Continuous integration ensures up-to-date code. GitHub is vital to my success as a developer.",
-    }
+    },
+    {
+        id: 4,
+        title: 'Cloud and DevOps',
+        desc: 'I design cloud-native solutions and microservices on AWS, GCP and Azure, with Kubernetes, Docker, Terraform and CI/CD.',
+    },
+    {
+        id: 5,
+        title: 'AI and data',
+        desc: 'I develop NLP workflows, sentiment analysis pipelines and LLM-based services, along with ETL processes and big data platforms.',
+    },
 ]
 
-export default function handler(req, res) {
-    res.status(200).json(expertise)
-}
+export default expertise

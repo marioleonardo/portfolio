@@ -1,23 +1,16 @@
-import React from 'react';
 import { CONTACTS } from '../../../constants/constants';
-import Link from 'next/link';
 
-const Contact = () => {
-  return (
-    <div className='flex flex-col space-y-2 pt-6'>
-      <div className='flex flex-col'>
-        <span className='text-Snow text-xs font-bold'>Email Address</span>
-
-        <span className='text-xs text-gray-600' mailto>
-          <Link href={`mailto:${CONTACTS.EMAIL}`}>{CONTACTS.EMAIL}</Link>
-        </span>
-      </div>
-      <div className='flex flex-col'>
-        <span className='text-Snow text-xs font-bold'>Phone</span>
-        <span className='text-xs text-gray-600'>{CONTACTS.PHONE}</span>
-      </div>
+const Contact = () => (
+  <div className='space-y-3 pt-6 text-sm'>
+    <div>
+      <p className='font-bold text-Snow'>Email</p>
+      <a className='hover:text-Green' href={`mailto:${CONTACTS.EMAIL}`}>{CONTACTS.EMAIL}</a>
     </div>
-  );
-};
+    <div>
+      <p className='font-bold text-Snow'>Phone</p>
+      <a className='hover:text-Green' href={`tel:${CONTACTS.PHONE.replace(/\s/g, '')}`}>{CONTACTS.PHONE}</a>
+    </div>
+  </div>
+);
 
 export default Contact;

@@ -1,62 +1,26 @@
 export const NAME = 'Mario Attrovio';
-
-export const DESIGNATION = `Full Stack Developer`;
+export const DESIGNATION = 'Senior Platform Engineer';
+export const HEADLINE = 'Platform engineer with a full stack background: cloud, Kubernetes and Terraform, plus web and mobile apps.';
 
 export const DETAILS = {
   Residence: 'Italy',
   City: 'Torino',
-  Age: '23',
+  Italian: 'Fluent',
+  English: 'B2 – First Certificate',
 };
 
-export const SKILLS = [
-  {
-    title: 'Full Stack Developer',
-    level: '75%',
-  },
-  {
-    title: 'React Developer',
-    level: '91%',
-  },
-  // {
-  //   title: 'Desktop Application Developer',
-  //   level: '75%',
-  // },
-  {
-    title: 'Backend Developer (AWS)',
-    level: '74%',
-  },
-  {
-    title: 'Flutter Developer',
-    level: '83%',
-  },
-];
-
 export const TECH_STACK = [
-  'ReactJS',
-  'Flutter',
-  'NextJS',
-  'TypeScript',
-  'NodeJS',
-  'Python',
-  'Django',
-  'CSS',
-  'Tailwind',
-  'Material UI',
-  'MongoDB',
-  'SQL',
-  'Git',
-  'GitHub',
-  'AWS',
-  'Figma',
+  'Python', 'TypeScript', 'JavaScript', 'Kotlin', 'React', 'NextJS', 'Flutter', 'Node.js', 'Django', 'FastAPI',
+  'LLM integration', 'AWS', 'GCP', 'Azure', 'Kubernetes', 'Docker', 'Terraform', 'Helm', 'Argo CD', 'OpenTelemetry', 'CI/CD', 'SQL', 'MongoDB',
+  'HTML', 'CSS', 'Tailwind', 'Material UI', 'Git', 'Figma',
 ];
 
 export const CONTACTS = {
   EMAIL: 'mario.attrovio@gmail.com',
   PHONE: '+39 366 217 6142',
 };
+
 export const SOCIAL_LINKS = {
   GITHUB: 'https://github.com/marioleonardo',
   LINKEDIN: 'https://www.linkedin.com/in/mario-attrovio/',
-  TWITTER: 'https://twitter.com/mario_attrovio',
-  FACEBOOK: 'https://www.facebook.com/mario_attrovio',
 };

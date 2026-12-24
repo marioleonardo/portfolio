@@ -1,20 +1,14 @@
 import { DETAILS } from '../../../constants/constants';
-import { getObjectKeys } from '../../../utils/utils';
 
-const Location = () => {
-  const keys = getObjectKeys(DETAILS);
-  return (
-    <div className='flex flex-col space-y-1 pt-6'>
-      {keys.map((key, index) => {
-        return (
-          <div key={index} className='flex items-center justify-between'>
-            <span className='text-Snow text-xs font-bold'>{key}</span>
-            <span className='text-xs text-gray-600'>{DETAILS[key]}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+const Location = () => (
+  <dl className='space-y-2 pt-6 text-sm'>
+    {Object.entries(DETAILS).map(([key, value]) => (
+      <div key={key} className='flex justify-between gap-4'>
+        <dt className='font-bold text-Snow'>{key}</dt>
+        <dd className='text-right'>{value}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 export default Location;

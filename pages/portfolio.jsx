@@ -1,39 +1,15 @@
-import { useState } from "react";
-import { useQuery } from "react-query";
-import BannerLayout from "../components/Common/BannerLayout";
-import Footer from "../components/Footer";
-import PortfolioCard from "../components/Portfolio/PortfolioCard";
-import axios from "axios";
-import { Skeleton } from "antd";
-import ImageAndParagraphSkeleton from "../components/Common/ImageAndParagraphSkeleton";
+import Seo from '../components/Seo';
+import PortfolioCard from '../components/Portfolio/PortfolioCard';
+import portfolio from '../data/portfolio';
 
-const Portfolio = () => {
-
-    const { isLoading, error, data } = useQuery('portfolio', () =>
-        axios.get('api/portfolio')
-            .then(({ data }) => data)
-            .catch(error => console.error('Error fetching testimonials:', error)))
-    return (
-        <BannerLayout>
-            <div className="grid justify items-center grid-flow-row md:grid-cols-2 grid-rows-auto gap-4 px-8 my-6">
-
-                {
-                    isLoading ?
-                        [1, 2, 3, 4].map(() => (
-                            <ImageAndParagraphSkeleton className={"w-full object-cover"} />
-                        ))
-                        :
-                        data?.map((data, key) => (
-                            <PortfolioCard key={key} data={data} />
-                        ))
-
-                }
-
-
-            </div >
-            <Footer />
-        </BannerLayout >
-    );
-};
+const Portfolio = () => (
+  <>
+    <Seo page='Portfolio' />
+    <h1 className='page-title'>Portfolio</h1>
+    <div className='grid gap-4 md:grid-cols-2'>
+      {portfolio.map((project) => <PortfolioCard key={project.id} data={project} />)}
+    </div>
+  </>
+);
 
 export default Portfolio;

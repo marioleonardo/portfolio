@@ -1,29 +1,10 @@
-import { AiFillCopyrightCircle } from 'react-icons/ai'
-import { MdMail } from 'react-icons/md'
-import { AiOutlineWhatsApp } from 'react-icons/ai'
+import { NAME, CONTACTS } from '../constants/constants';
 
-const Footer = () => {
-    return (
-        <div id='intro' className="mt-4 mb-10 lg:mb-0">
-            <div className="flex h-10 items-center justify-between text-xs font-normal text-LightGray py-4 px-2 md:px-4 w-full bg-MidNightBlack">
-                <div className='flex items-center'>
-                    <div className="mr-1 text-base">
-                        <AiFillCopyrightCircle />
-                    </div>
-                    <span>2023 All Rights Reserved.</span>
-                </div>
-                <div className="flex items-center">
-                    <a href='https://www.fiverr.com/codeworthy' target="_blank" rel="noreferrer">Made with ❤️ by <span className='font-bold'>Mario</span></a>
-                </div>
-                <div className="hidden md:flex items-center">
-                    <div className="mr-1 text-base">
-                        <MdMail />
-                    </div>
-                    <div>mario.attrovio@gmail.com</div>
-                </div>
-            </div>
-        </div>
-    )
-}
+const Footer = () => (
+  <footer className='mt-12 flex flex-wrap justify-between gap-2 border-t border-DarkGray py-5 text-xs'>
+    <span>© {NAME}</span>
+    <a className='hover:text-Green' href={`mailto:${CONTACTS.EMAIL}`}>{CONTACTS.EMAIL}</a>
+  </footer>
+);
 
-export default Footer
+export default Footer;

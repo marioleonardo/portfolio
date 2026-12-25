@@ -28,7 +28,7 @@ export function buildOffice (buf, info, lightMap, lmScale) {
       mat = new THREE.MeshStandardMaterial({ color, roughness: m.r, metalness: m.m, lightMap, lightMapIntensity: Math.PI * lmScale, side: name === 'leaf' ? THREE.DoubleSide : THREE.FrontSide })
       mat.onBeforeCompile = s => {
         s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', LIGHTS)
-        s.uniforms.uMat = { value: ['floor', 'brick', 'wood', 'wall', 'fabric', 'rug'].indexOf(name) + 1 }
+        s.uniforms.uMat = { value: ({ floor: 1, brick: 2, wood: 3, wall: 4, green: 4, plum: 4, accent: 4, concrete: 7, fabric: 5, fabric2: 5, rug: 6 })[name] || 0 }
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz; vWN=normal;')
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DETAIL)
           .replace('#include <color_fragment>', 'vec3 dN=vec3(0.); float dR=0.; diffuseColor.rgb*=detail(vW,vWN,dN,dR);')
@@ -57,6 +57,7 @@ vec3 detail(vec3 w,vec3 n,out vec3 dn,out float dr){
     float v=h1(id); float g=fb(p*30.); vec2 e=(fract(q)-.5); dn=vec3(0.,sign(e.y)*(1.-smoothstep(s.y*.5-.004,s.y*.5-.014,f.y))*.5,sign(e.x)*(1.-smoothstep(s.x*.5-.004,s.x*.5-.014,f.x))*.5)+ (g-.5)*.25*vec3(0.,1.,1.); return mix(vec3(1.5,1.7,1.8)*(.75+.3*g),mix(vec3(.62,.5,.5),vec3(1.2,1.1,1.),v)*(.7+.55*g),m); }
   if(uMat==3){ float g=fb(vec2(p.x*42.,p.y*2.2)); float g2=fb(vec2(p.x*9.,p.y*.8)+4.); dr=(g-.5)*.25; return mix(vec3(.55,.5,.45),vec3(1.25,1.18,1.08),g*.55+g2*.5); }
   if(uMat==4){ float a=fb(p*1.3),b=n2(p*160.); dn=vec3(b-.5)*.012; return vec3(.93+.12*a); }
+  if(uMat==7){ float a=fb(p*1.1),b=fb(p*9.),c=n2(p*90.); vec2 q=abs(fract(p/vec2(1.75,1.85))-.5)*vec2(1.75,1.85); float j=smoothstep(.0,.006,min(.875-q.x,.925-q.y)); dn=vec3(b-.5)*.08; dr=(a-.5)*.2; return vec3(mix(.72,1.16,a)*mix(.9,1.08,b)*mix(.97,1.03,c))*mix(.5,1.,j); }
   if(uMat>=5){ vec2 t=p*(uMat==5?420.:210.); float k=.5+.5*sin(t.x)*sin(t.y); dn=vec3(sin(t.x),0.,sin(t.y))*.12; return vec3(.72+.32*k)*(.85+.3*fb(p*7.)); }
   return vec3(1.);
 }
@@ -127,5 +128,5 @@ export function textPlane (draw, w, h, W, H, gain = 1) {
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'); draw(x, W, H, 0)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, color: new THREE.Color(gain, gain, gain) }))
-  m.userData.tick = time => { draw(x, W, H, time); t.needsUpdate = true }; return m
+  m.userData.tick = (time, st) => { draw(x, W, H, time, st); t.needsUpdate = true }; return m
 }

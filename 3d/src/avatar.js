@@ -5,12 +5,12 @@ const q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3()
 const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(e.set(x, y, z, 'XYZ'))
 
 function skin (tx, mo) {
-  const m = new THREE.MeshPhysicalMaterial({ color: '#f0fbff', map: tx.head, normalMap: tx.nrm, normalScale: new THREE.Vector2(.8, .8), roughness: .5, specularIntensity: .75, sheen: .15, sheenRoughness: .5, sheenColor: new THREE.Color('#ffb59a'), envMapIntensity: 1.35 })
+  const m = new THREE.MeshPhysicalMaterial({ color: '#f0fbff', map: tx.head, normalMap: tx.nrm, normalScale: new THREE.Vector2(.8, .8), roughness: .46, specularIntensity: .8, sheen: .15, sheenRoughness: .5, sheenColor: new THREE.Color('#ffb59a'), envMapIntensity: 1.35 })
   m.onBeforeCompile = s => {
     s.uniforms.uMo = { value: new THREE.Vector3(...mo) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH; varying float vH; varying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position; vH=aH;')
     s.uniforms.tBody = { value: tx.body }; s.uniforms.tBodyN = { value: tx.bodyN }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform mat3 normalMatrix; uniform sampler2D tBody,tBodyN; uniform vec3 uMo; varying vec3 vB; varying float vH;\nfloat hs(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); } float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }\nfloat pore(vec3 p){ return vn(p*1500.)*.6+vn(p*750.+7.)*.4; }')
-      .replace('#include <map_fragment>', 'bool isH=vMapUv.x>.626; vec2 hu=vec2((vMapUv.x-.625)/.375,vMapUv.y); vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv); vec4 sk=isH?textureGrad(map,hu,gx/vec2(.375,1.),gy/vec2(.375,1.)):textureGrad(tBody,vec2(vMapUv.x/.625,vMapUv.y),gx,gy); sk.rgb=pow(sk.rgb,vec3(isH?1.2:1.12))*.94; sk.rgb=mix(vec3(dot(sk.rgb,vec3(.3,.59,.11))),sk.rgb,isH?.92:.80); vec3 md=vB-uMo; float mi=smoothstep(-.010,-.020,md.z+md.x*md.x*9.)*smoothstep(1.,.8,length(md.xy/vec2(.027,.013))); diffuseColor.rgb*=sk.rgb*mix(1.,.10,mi); float mo=vn(vB*160.)-.5; diffuseColor.rgb*=vec3(1.+mo*.05,1.-mo*.07,1.-mo*.07)*vec3(.95,1.02,1.1); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.007,.005),vH*.93);')
+      .replace('#include <map_fragment>', 'bool isH=vMapUv.x>.626; vec2 hu=vec2((vMapUv.x-.625)/.375,vMapUv.y); vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv); vec4 sk=isH?textureGrad(map,hu,gx/vec2(.375,1.),gy/vec2(.375,1.)):textureGrad(tBody,vec2(vMapUv.x/.625,vMapUv.y),gx,gy); sk.rgb=pow(sk.rgb,vec3(isH?1.2:1.12))*.94; sk.rgb=mix(vec3(dot(sk.rgb,vec3(.3,.59,.11))),sk.rgb,isH?.92:.80); vec3 md=vB-uMo; float mi=smoothstep(-.010,-.020,md.z+md.x*md.x*9.)*smoothstep(1.,.8,length(md.xy/vec2(.027,.013))); diffuseColor.rgb*=sk.rgb*mix(1.,.10,mi); float mo=vn(vB*160.)-.5, m2=vn(vB*46.+9.)-.5, m3=vn(vB*620.)-.5; float lipk=smoothstep(.09,.2,sk.r-sk.g*1.45); diffuseColor.rgb*=vec3(1.+mo*.07+m2*.05,1.-mo*.09-m2*.08,1.-mo*.09-m2*.07)*(1.+m3*.09)*vec3(.96,1.01,1.06); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.42,.88,.80),lipk*.4); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.007,.005),vH*.93);')
       .replace('#include <normal_fragment_maps>', '{ vec3 mapN=(isH?textureGrad(normalMap,hu,gx/vec2(.375,1.),gy/vec2(.375,1.)):textureGrad(tBodyN,vec2(vMapUv.x/.625,vMapUv.y),gx,gy)).xyz*2.-1.; mapN.xy*=normalScale; normal=normalize(tbn*mapN); float pf=clamp(1.3-length(fwidth(vB))*1100.,0.,1.); if(pf>0.){ const float pe=.00025; float p0=pore(vB); vec3 pg=vec3(pore(vB+vec3(pe,0,0))-p0,pore(vB+vec3(0,pe,0))-p0,pore(vB+vec3(0,0,pe))-p0); normal=normalize(normal-pf*.34*(normalMatrix*pg)); } }')
       .replace('#include <roughnessmap_fragment>', 'float lu=dot(sk.rgb,vec3(.33)); float roughnessFactor=clamp(roughness+(.36-lu)*.35+(vn(vB*900.)-.5)*.16,.28,.9);')
       // luce che entra nella pelle: il bordo dell'ombra vira al rosso
@@ -75,7 +75,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
     shirt: new THREE.MeshPhysicalMaterial({ map: tx.col, normalMap: tx.bn, normalScale: new THREE.Vector2(1.15, 1.15), roughness: .9, sheen: .3, sheenRoughness: .6, sheenColor: new THREE.Color('#dfeaff'), side: THREE.DoubleSide, envMapIntensity: .9 }),
     body: new THREE.MeshPhysicalMaterial({ map: tx.col, normalMap: tx.bn, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .9, envMapIntensity: 1 }),
     teeth: new THREE.MeshPhysicalMaterial({ color: '#cfc3b2', roughness: .28, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: .35 }),
-    eyes: new THREE.MeshPhysicalMaterial({ map: tx.eye, color: '#b9b0aa', roughness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .8, alphaTest: .5 }),
+    eyes: new THREE.MeshPhysicalMaterial({ map: tx.eye, color: '#c4bcb6', roughness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .8, alphaTest: .5 }),
     lashes: new THREE.MeshStandardMaterial({ map: tx.lash, color: '#1a100c', transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .8 }),
   }
   mats.shirt.onBeforeCompile = s => { // trama del cotone
@@ -92,7 +92,8 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
     for (let i = 0; i < p.count; i++) if (p.getX(i) > 0) { c.x += p.getX(i); c.y += p.getY(i); c.z += p.getZ(i); n++ } c.divideScalar(n)
     s.uniforms.uE = EYE; s.uniforms.uC = { value: c }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uE; uniform vec3 uC; vec3 gaze(vec3 v){ float c=cos(uE.x),s=sin(uE.x); v=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z); c=cos(uE.y); s=sin(uE.y); return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z); }')
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gaze(normal);').replace('#include <begin_vertex>', 'vec3 ec=vec3(sign(position.x)*uC.x,uC.yz); vec3 transformed=ec+gaze(position-ec);')
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gaze(normal);').replace('#include <begin_vertex>', 'vec3 ec=vec3(sign(position.x)*uC.x,uC.yz); vec3 transformed=ec+gaze(position-ec); vL=(position-ec)/.0125;')
+    s.vertexShader = s.vertexShader.replace('uniform vec2 uE;', 'varying vec3 vL; uniform vec2 uE;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(1.,.38,smoothstep(.05,.62,vL.y))*mix(1.,.6,smoothstep(.45,.95,abs(vL.x)))*mix(1.,.75,smoothstep(.3,.6,-vL.y));')
   }
   model.traverse(o => {
     if (o.isBone) bone[o.name] = o
@@ -115,7 +116,17 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
   const mix = new THREE.AnimationMixer(model), act = {}
   for (const c of gltf.animations) { act[c.name] = mix.clipAction(c); act[c.name].play(); act[c.name].setEffectiveWeight(0) }
   act.walk.timeScale = 0; const T = act.walk.getClip().duration
-  const FROM = { base: 1.2, due: 10.6, alto: 6.2, indica: 14.2 }; let on = false // punto della registrazione da cui partire
+  const FROM = { base: ['talk2', 1.5], due: ['talk', 10.6], indica: ['talk', 14.2], schermo: ['show', 2] }, GE = ['talk', 'talk2', 'show'], gw = { talk: 0, talk2: 1, show: 0 }; let on = false, ge = 'talk2', idw = 0, hi_ = 0, point = 0, tOn = 0 // gesto registrato e punto da cui parte
+  const arm = ['upperarm_l', 'lowerarm_l', 'hand_l', 'index_01_l'].map(n => bone[n]), aimAt = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion()
+  // braccio che indica lo schermo, sopra al gesto registrato
+  function pointTo (t, k) {
+    aimAt.copy(t)
+    for (const [i, g] of [[0, .8], [1, .72], [2, .5]]) {
+      const a = arm[i], b = arm[i + 1]; a.updateWorldMatrix(true, true); a.getWorldPosition(v); b.getWorldPosition(v2).sub(v).normalize(); v.subVectors(aimAt, v).normalize(); if (i === 0) { v.y -= .22; v.normalize() }
+      qa.setFromUnitVectors(v2, v); qb.identity().slerp(qa, g * k); a.getWorldQuaternion(qa); qa.premultiply(qb); a.parent.getWorldQuaternion(qb); a.quaternion.copy(qb.invert().multiply(qa))
+    }
+    arm[0].updateWorldMatrix(true, true)
+  }
   let phase = 0, lastD = 0, w = 0, talk = 0, blink = 0, next = 2, lookX = 0, lookY = 0, sx = 0, sy = 0, sn = 0, lastYaw = 0, lastV = 0, time = 0
   const sw = new THREE.Vector3(), sv = new THREE.Vector3()
   const face = (n, x) => { const mi = ['smile', 'open', 'brow'].indexOf(n); if (mi >= 0) for (const b of [beard, brows]) b.userData.uM.value.setComponent(mi, x)
@@ -139,18 +150,26 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       f.th.quaternion.copy(wq(f.th.parent).invert().multiply(q1)); f.ca.quaternion.copy(q1.clone().invert().multiply(q2)); f.ft.quaternion.copy(q2.clone().invert().multiply(q3))
     }
   }
+  const cycle = c => c > .5 && c % 7.5 < 2.1 // un'occhiata allo schermo, poi torna a chi guarda
   return {
     root, bone, mesh, mats, hair,
     pixel (v) { PX.value = v },
     lod (d) { const g = hair.geometry; g.setDrawRange(0, Math.floor(g.index.count / 6 * (lite ? 1 : THREE.MathUtils.clamp(1.7 - d * .3, .75, 1))) * 6) },
     fine: [beard, brows, mesh.lashes, mesh.teeth],
-    update (dt, dist, speed, present, look, name = 'base') {
+    hello () { hi_ = 2.6 },
+    update (dt, dist, speed, present, look, name = 'base', aim = null) {
       time += dt; const k = 1 - Math.exp(-dt * 7); w += (Math.min(1, Math.abs(speed) / .9) - w) * k
-      if (present > .5 && !on) { on = true; if (talk < .3) act.talk.time = FROM[name] ?? 1.2 } if (present < .1) on = false; if (act.talk.time > 22) act.talk.time = 1
-      talk += (present * (1 - w) - talk) * (1 - Math.exp(-dt * 3.2)); const tk = talk * talk * (3 - 2 * talk)
-      act.walk.setEffectiveWeight(w); phase += Math.abs(dist - lastD) / (STRIDE * Math.max(.5, w)); lastD = dist; act.walk.time = phase % 1 * T; act.talk.setEffectiveWeight((1 - w) * tk); act.idle.setEffectiveWeight((1 - w) * (1 - tk)); mix.update(dt); plant(dt)
+      if (present > .5 && !on) { on = true; tOn = time; const [g, t] = FROM[name] || FROM.base; if (talk < .3 || g !== ge) act[g].time = t; ge = g } if (present < .1) on = false
+      talk += (present * (1 - w) - talk) * (1 - Math.exp(-dt * 3.2)); const tk = talk * talk * (3 - 2 * talk); hi_ = Math.max(0, hi_ - dt)
+      act.walk.setEffectiveWeight(w); phase += Math.abs(dist - lastD) / (STRIDE * Math.max(.5, w)); lastD = dist; act.walk.time = phase % 1 * T
+      for (const g of GE) { gw[g] += ((g === ge ? 1 : 0) - gw[g]) * (1 - Math.exp(-dt * 3)); act[g].setEffectiveWeight((1 - w) * tk * gw[g]); if (act[g].time > act[g].getClip().duration - 1) act[g].time = 1 }
+      idw = .5 + .5 * Math.sin(time * .16); act.idle.setEffectiveWeight((1 - w) * (1 - tk) * idw); act.idle2.setEffectiveWeight((1 - w) * (1 - tk) * (1 - idw)); mix.update(dt)
+      // respiro: torace e spalle non sono mai fermi
+      const br = Math.sin(time * 1.55) * .012; bone.spine_03.quaternion.multiply(Q(0, 0, br)); 
+      const cyc = time - tOn, pk = aim ? THREE.MathUtils.smoothstep(cyc, .3, 1.1) * (1 - THREE.MathUtils.smoothstep(cyc % 11, 4.2, 5.4)) : 0; point += (pk * (1 - w) - point) * (1 - Math.exp(-dt * 5)); if (aim) aimAt.copy(aim); if (point > .01) { root.updateMatrixWorld(true); pointTo(aim || aimAt, point) }
+      plant(dt)
       // sguardo verso la camera, con limiti umani
-      root.updateWorldMatrix(true, false); v.copy(look); root.worldToLocal(v); v2.set(0, 1.69, .08); v.sub(v2)
+      root.updateWorldMatrix(true, false); const toTv = aim && (cycle(time - tOn)); v.copy(toTv ? aim : look); root.worldToLocal(v); v2.set(0, 1.69, .08); v.sub(v2)
       const front = v.z > .15, ty = front ? THREE.MathUtils.clamp(Math.atan2(v.x, v.z), -1.1, 1.1) : 0, txx = front ? THREE.MathUtils.clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)), -.35, .35) : 0, am = .5 + .5 * (1 - w)
       // testa: parte dalla registrazione e si orienta verso chi guarda, collo compreso
       lookY += (ty - lookY) * (1 - Math.exp(-dt * 5)); lookX += (txx - lookX) * (1 - Math.exp(-dt * 5))
@@ -168,7 +187,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       if (time > next) { blink = 1; next = time + 2.2 + Math.random() * 3.4 } blink = Math.max(0, blink - dt * 6.5); const b = Math.sin(Math.min(1, blink) * Math.PI)
       face('blinkL', b); face('blinkR', b); // espressione viva: il sorriso va e viene, la bocca si muove a frasi con pause
       const wave = Math.sin(time * .43) * .5 + Math.sin(time * .71 + 2) * .5, phrase = THREE.MathUtils.smoothstep(Math.sin(time * .9) + Math.sin(time * .37 + 1) * .6, -.25, .35), syl = Math.max(0, Math.sin(time * 13.1) * .45 + Math.sin(time * 8.3 + 1) * .4 + Math.sin(time * 4.7) * .3)
-      face('smile', .1 + .09 * wave + .06 * (1 - phrase)); face('open', talk * phrase * syl * .24); face('brow', .04 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
+      face('smile', .03 + .05 * wave + .05 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); face('open', talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
     },
   }
 }

@@ -136,7 +136,7 @@ async function start () {
       veil.style.opacity = Math.max(0, 1 - Math.abs(cut - .35) / .3)
     }
     go(tg, .75); c = path.point(S); const dx = c[0] - P.x, dz = c[1] - P.z, dl = Math.hypot(dx, dz); rem = dl + path.left(S, tg)
-    const want = Math.min(rem * 2.2, 1.5 + .75 * ss(rem, 2.5, 6.5)); vel += (want - vel) * (1 - Math.exp(-dt * 5)); if (rem < .012) vel = 0
+    const want = Math.min(rem * 2.2, 1.42 + .38 * ss(rem, 2.5, 6.5)); vel += (want - vel) * (1 - Math.exp(-dt * 5)); if (rem < .012) vel = 0
     if (dl > 1e-4) { const m = Math.min(vel * dt, dl); P.x += dx / dl * m; P.z += dz / dl * m; if (rem > .15) course += ang(Math.atan2(dx, -dz), course) * (1 - Math.exp(-dt * 7)) } dist += vel * dt
     const { x, z } = P, d0 = tg.t > 0 ? Math.min(Math.abs(z - ROWS[tg.r].z), Math.abs(z - ROWS[tg.r + 1].z)) + S.u : rem
     if (tg.t > 0) st = Math.abs(z - ROWS[tg.r].z) < Math.abs(z - ROWS[tg.r + 1].z) ? ROWS[tg.r].subs[0] : ROWS[tg.r + 1].subs[0]; else st = cur()

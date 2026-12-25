@@ -166,6 +166,13 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       f.th.quaternion.copy(wq(f.th.parent).invert().multiply(q1)); f.ca.quaternion.copy(q1.clone().invert().multiply(q2)); f.ft.quaternion.copy(q2.clone().invert().multiply(q3))
     }
   }
+  // accenti della voce: un picco di volume muove testa, sopracciglia e avambracci
+  let media = 0, acc = 0, accV = 0, ultimo = 0, verso = 1
+  function accento (dt, vo) {
+    const l = vo?.parla ? vo.liv : 0; media += (l - media) * (1 - Math.exp(-dt * 2.2))
+    if (l > .35 && l > media * 1.45 && time - ultimo > .42) { ultimo = time; accV += 5.5 * (.6 + Math.random() * .6); if (Math.random() < .4) verso = -verso }
+    accV += (-acc * 95 - accV * 13) * dt; acc += accV * dt; return THREE.MathUtils.clamp(acc, -.25, .6)
+  }
   const cycle = c => c > .5 && c % 7.5 < 2.1 // un'occhiata allo schermo, poi torna a chi guarda
   return {
     root, bone, mesh, mats, hair,
@@ -179,18 +186,20 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       if (present > .3 && !on) { on = true; tOn = time; const [g, t] = FROM[name] || FROM.base; if (talk < .3 || g !== ge) act[g].time = t; ge = g } if (present < .1) on = false
       talk += (present * (1 - w) - talk) * (1 - Math.exp(-dt * 3.2)); const tk = talk * talk * (3 - 2 * talk); hi_ = Math.max(0, hi_ - dt)
       act.walk.setEffectiveWeight(w); phase += Math.abs(dist - lastD) / (STRIDE * Math.max(.5, w)); lastD = dist; act.walk.time = phase % 1 * T
-      for (const g of GE) { gw[g] += ((g === ge ? 1 : 0) - gw[g]) * (1 - Math.exp(-dt * 3)); act[g].setEffectiveWeight((1 - w) * tk * gw[g]); if (act[g].time > act[g].getClip().duration - 1) act[g].time = 1 }
+      for (const g of GE) { gw[g] += ((g === ge ? 1 : 0) - gw[g]) * (1 - Math.exp(-dt * 3)); act[g].setEffectiveWeight((1 - w) * tk * gw[g]) }
+      if (act[ge].time > act[ge].getClip().duration - 1.8) { const k = GE.filter(g => g !== ge && gw[g] < .05); if (k.length) { ge = k[Math.floor(Math.random() * k.length)]; act[ge].time = 1.5 } } // a fine registrazione sfuma in un altro gesto
       idw = .5 + .5 * Math.sin(time * .16); act.idle.setEffectiveWeight((1 - w) * (1 - tk) * idw); act.idle2.setEffectiveWeight((1 - w) * (1 - tk) * (1 - idw)); mix.update(dt)
       // respiro: torace e spalle non sono mai fermi
       const br = Math.sin(time * 1.55) * .012; bone.spine_03.quaternion.multiply(Q(0, 0, br)); 
       const cyc = time - tOn, pk = aim ? THREE.MathUtils.smoothstep(cyc, .3, 1.1) * (1 - THREE.MathUtils.smoothstep(cyc % 11, 4.2, 5.4)) : 0; point += (pk * (1 - w) - point) * (1 - Math.exp(-dt * 5)); if (aim) aimAt.copy(aim); if (point > .01) { root.updateMatrixWorld(true); pointTo(aim || aimAt, point) }
+      const ac_ = accento(Math.min(dt, .034), vo); if (vo) { bone.spine_03.quaternion.multiply(Q(ac_ * .035, ac_ * .03 * verso, 0)); for (const n of ['lowerarm_l', 'lowerarm_r']) bone[n].quaternion.multiply(Q(0, 0, ac_ * .16 * (1 - point) * (1 - w))) }
       plant(dt)
       // sguardo verso la camera, con limiti umani
       root.updateWorldMatrix(true, false); const toTv = aim && (cycle(time - tOn)); v.copy(toTv ? aim : look); root.worldToLocal(v); v2.set(0, 1.69, .08); v.sub(v2)
       const front = v.z > .15, ty = front ? THREE.MathUtils.clamp(Math.atan2(v.x, v.z), -1.1, 1.1) : 0, txx = front ? THREE.MathUtils.clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)), -.35, .35) : 0, am = .5 + .5 * (1 - w)
       // testa: parte dalla registrazione e si orienta verso chi guarda, collo compreso
-      lookY += (ty - lookY) * (1 - Math.exp(-dt * 5)); lookX += (txx - lookX) * (1 - Math.exp(-dt * 5))
-      let hy = 0, hx = 0; const want = Q(0, lookY, 0).multiply(Q(lookX, 0, 0))
+      lookY += (ty - lookY) * (1 - Math.exp(-dt * 5)); lookX += (txx - lookX) * (1 - Math.exp(-dt * 5)); const cenno = vo ? acc * .17 : 0
+      let hy = 0, hx = 0; const want = Q(0, lookY, 0).multiply(Q(lookX + cenno, 0, vo ? acc * .05 * verso : 0))
       for (const [b, g] of [[bone.neck_01, .4], [bone.head, .72]]) {
         const pq = new THREE.Quaternion(); for (let o = b.parent; o && o.isBone; o = o.parent) pq.premultiply(o.quaternion)
         const cur = pq.clone().multiply(b.quaternion); cur.slerp(want, g * am); b.quaternion.copy(pq.invert().multiply(cur)); v.set(0, 0, 1).applyQuaternion(cur); hy = Math.atan2(v.x, v.z); hx = -Math.asin(THREE.MathUtils.clamp(v.y, -1, 1))
@@ -204,7 +213,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       if (time > next) { blink = 1; next = time + 2.2 + Math.random() * 3.4 } blink = Math.max(0, blink - dt * 6.5); const b = Math.sin(Math.min(1, blink) * Math.PI)
       face('blinkL', b); face('blinkR', b); // espressione viva: il sorriso va e viene, la bocca si muove a frasi con pause
       const wave = Math.sin(time * .43) * .5 + Math.sin(time * .71 + 2) * .5, phrase = THREE.MathUtils.smoothstep(Math.sin(time * .9) + Math.sin(time * .37 + 1) * .6, -.25, .35), syl = Math.max(0, Math.sin(time * 13.1) * .45 + Math.sin(time * 8.3 + 1) * .4 + Math.sin(time * 4.7) * .3)
-      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); const LB = vo?.bocca; if (LB) { face('tonda', LB[2]); face('chiusa', LB[3]); face('larga', LB[1]) } JAW.value.set(LB ? LB[0] : 0, LB ? LB[2] : 0); face('open', LB ? LB[0] : talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
+      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); const LB = vo?.bocca; if (LB) { face('tonda', LB[2]); face('chiusa', LB[3]); face('larga', LB[1]) } JAW.value.set(LB ? LB[0] : 0, LB ? LB[2] : 0); face('open', LB ? LB[0] : talk * phrase * syl * .22); face('brow', (vo ? Math.max(0, acc) * 1.1 : 0) + .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + (vo ? .1 : 1) * talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
     },
   }
 }

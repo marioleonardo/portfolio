@@ -139,8 +139,8 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
     for (const f of feet) {
       const H = wp(f.th), K = wp(f.ca), F = wp(f.ft), b = wp(f.ba), sp = f.last ? Math.hypot(b.x - f.last.x, b.z - f.last.z) / Math.max(dt, .001) : 0; f.last = b
       const down = b.y < f.y0 + .022
-      if (f.lock) { const d = Math.hypot(f.lock.x - F.x, f.lock.z - F.z); if (!down || d > .2) { if (d > .4) f.off.set(0, 0, 0); f.lock = null } else f.off.set(f.lock.x - F.x, 0, f.lock.z - F.z) }
-      else { f.off.multiplyScalar(Math.exp(-dt * 11)); if (down && sp < 1.1) f.lock = F.clone().add(f.off) }
+      if (f.lock) { const d = Math.hypot(f.lock.x - b.x, f.lock.z - b.z); if (!down || d > .2) { if (d > .4) f.off.set(0, 0, 0); f.lock = null } else f.off.set(f.lock.x - b.x, 0, f.lock.z - b.z) }
+      else { f.off.multiplyScalar(Math.exp(-dt * 7)); if (down && sp < 1.1) f.lock = b.clone().add(f.off) }
       if (f.off.lengthSq() < 1e-7) continue
       const t = F.clone().add(f.off), l1 = K.distanceTo(H), l2 = F.distanceTo(K), dir = t.clone().sub(H), d = Math.min(dir.length(), l1 + l2 - .0015); dir.normalize(); t.copy(H).addScaledVector(dir, d)
       const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), pole = K.clone().sub(H); pole.addScaledVector(dir, -pole.dot(dir)); if (pole.lengthSq() < 1e-8) continue; pole.normalize()

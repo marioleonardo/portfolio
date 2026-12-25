@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { Effect, EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, NoiseEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, DepthOfFieldEffect, BlendFunction } from 'postprocessing'
 import { N8AOPostPass } from 'n8ao'
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js'
 import { posters } from './posters.js'
 import { ROWS } from './content.js'
 import { buildPath, lane } from './path.js'
@@ -37,7 +38,7 @@ const secs = ROWS.map((r, i) => {
 })
 const stopScroll = i => secs[i].offsetTop + (i ? innerHeight * .3 : 0)
 const at = () => { let i = 0; while (i < ROWS.length - 1 && scrollY >= stopScroll(i + 1) - innerHeight * .15) i++; return i }
-let voce = null, row = 0, zoom = null, shown = null, moved = 0
+let entrato = false, T0 = 0, voce = null, row = 0, zoom = null, shown = null, moved = 0
 const cur = () => ROWS[row].subs[sub[row]]
 function room (k) { const n = THREE.MathUtils.clamp(k, 0, ROWS[row].subs.length - 1); zoomTo(null); if (n === sub[row]) return; voce?.parti(n > sub[row] ? 'lato' : 'indietro'); sub[row] = n; moved = performance.now(); if (Math.abs(scrollY - stopScroll(row)) > innerHeight * .3) scrollTo({ top: stopScroll(row), behavior: touch ? 'instant' : 'smooth' }) }
 $('#prev').onclick = () => room(sub[row] - 1); $('#next').onclick = () => room(sub[row] + 1)
@@ -97,15 +98,24 @@ try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, p
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setPixelRatio(low ? 1 : Math.min(devicePixelRatio, small ? 1.6 : 1.75))
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .05, 200); scene.fog = new THREE.FogExp2('#c98a78', .0045)
 
-const mgr = new THREE.LoadingManager(); mgr.onProgress = (u, a, b) => { $('#bar').style.width = a / b * 100 + '%' }
-const B = f => window.__A?.[f] || import.meta.env.BASE_URL + f, tl = new THREE.TextureLoader(mgr), fl = new THREE.FileLoader(mgr)
+let immagini = 0; const mgr = new THREE.LoadingManager(); mgr.onProgress = (u, a, b) => { immagini = a / b; barra() }
+const B = f => window.__A?.[f] || import.meta.env.BASE_URL + f, tl = new THREE.TextureLoader(mgr)
 const tex = (f, srgb) => tl.loadAsync(B(f)).then(t => { t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t })
-const bin = f => { fl.setResponseType('arraybuffer'); return fl.loadAsync(B(f)) }
+// file pesanti: compressi in build (.pak), con avanzamento sui byte veri
+const PESO = { 'avatar.glb': 2.56, 'office.bin': 1.61, 'hair.bin': 2.76, 'probe.hdr': .82 }, fatto = {}
+const barra = () => { const a = Object.keys(PESO).reduce((t, k) => t + PESO[k] * (fatto[k] || 0), 0); $('#bar').style.transform = `scaleX(${.92 * a / 7.75 + .08 * immagini})` }
+const bin = async f => {
+  const pak = import.meta.env.PROD, r = await fetch(B(f + (pak ? '.pak' : ''))); if (!r.ok) throw new Error(f + ' ' + r.status)
+  const pz = [], rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; pz.push(value); n += value.length; fatto[f] = Math.min(1, n / PESO[f] / 1e6); barra() } fatto[f] = 1; barra()
+  const b = new Blob(pz); if (!pak) return b.arrayBuffer()
+  return window.DecompressionStream ? new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : gunzipSync(new Uint8Array(await b.arrayBuffer())).buffer
+}
+const url = async f => URL.createObjectURL(new Blob([await bin(f)]))
 const json = f => fetch(B(f)).then(r => r.json())
 
 async function start () {
   const [gltf, hairB, hairJ, offB, offJ, lm, hdr, head, body, nrm, bodyN, col, bn, eye, lash] = await Promise.all([
-    new GLTFLoader(mgr).loadAsync(B('avatar.glb')), bin('hair.bin'), json('hair.json'), bin('office.bin'), json('office.json'), tex('lightmap.webp'), new HDRLoader(mgr).loadAsync(B('probe.hdr')),
+    bin('avatar.glb').then(b => new GLTFLoader().parseAsync(b, '')), bin('hair.bin'), json('hair.json'), bin('office.bin'), json('office.json'), tex('lightmap.webp'), url('probe.hdr').then(u => new HDRLoader().loadAsync(u)),
     tex('skin_head.webp', 1), tex('skin_body.webp', 1), tex('skin_nrm.webp'), tex('skin_body_nrm.webp'), tex('rb_col.webp', 1), tex('rb_nrm.webp'), tex('eye.webp', 1), tex('lash.webp', 1)])
   hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentRotation.y = Math.PI / 2 * (+qs.get('er') || 0)
   const off = buildOffice(offB, offJ, lm, offJ.lm || 6); scene.add(off.group, skyline()); posters(scene); const tvs = buildScreens(scene), P = { x: lane(ROWS[0].z), z: ROWS[0].z }
@@ -125,7 +135,10 @@ async function start () {
   comp.addPass(new EffectPass(camera, new SMAAEffect(), new NoiseEffect({ premultiply: true, blendFunction: BlendFunction.SOFT_LIGHT })))
   comp.passes.at(-1).effects?.[1] && (comp.passes.at(-1).effects[1].blendMode.opacity.value = .13)
 
-  buildVoce(B, ROWS).then(v => { voce = v; window.__voce = v; if (!v) return; const b = $('#voce'); b.hidden = false; document.body.classList.add('ha-voce'); if (shown) v.arriva(shown); b.onclick = () => { const on = v.accendi(); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Voce attiva' : 'Attiva la voce' } })
+  const bv = $('#voce'), voceSu = () => { const on = voce.accendi(); bv.setAttribute('aria-pressed', on); bv.lastChild.textContent = on ? 'Voce attiva' : 'Attiva la voce' }
+  const pronta = buildVoce(B, ROWS).then(v => { voce = v; window.__voce = v; if (!v) return; v.arriva(ROWS[0].subs[0]); bv.onclick = voceSu })
+  // ingresso: la foto lascia il posto alla scena viva, poi si entra con o senza voce
+  const entra = conVoce => { if (entrato) return; entrato = true; $('#load').classList.add('off'); document.documentElement.classList.remove('fermo'); if (voce) { bv.hidden = false; document.body.classList.add('ha-voce'); if (conVoce) voceSu() } }
   const size = () => { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); comp.setSize(w, h); const r = renderer.getPixelRatio(); mir.size(w * r, h * r); wires.setAttribute('viewBox', `0 0 ${w} ${h}`) }
 
   // ---- percorso: scroll e stanze decidono la meta, l'avatar ci cammina
@@ -175,8 +188,8 @@ async function start () {
       wp.copy(tv.C).addScaledVector(tv.N, d).addScaledVector(tv.R, r0 + (wide ? .15 : .55)); wp.y = 1.55; p.lerp(wp, k); wp.copy(tv.C).addScaledVector(tv.R, r0); wp.y = wide ? 1.35 : 1.42; r.lerp(wp, k); f = mixf(f, wide ? 54 : 38, k)
     } else { const s = st.cam; wp.set(x + s.o[0] * (wide ? .8 : 1), s.o[1], -z - s.o[2] * (wide ? 1.32 : 1)); p.lerp(wp, k); wp.set(x + (wide ? s.l[0] * .1 : s.l[0]), wide ? 1.3 : s.l[1], -z); r.lerp(wp, k); const want = p.z, got = Math.max(p.z, -39.7), dd = Math.abs(want + z) / Math.max(.8, Math.abs(got + z)); f = mixf(f, s.f * (wide ? 1.12 : 1) * Math.min(1.45, dd), k) }
     const kk = first ? 1 : 1 - Math.exp(-dt * 3); cp.lerp(p, kk); cl.lerp(r, kk); fov += (f - fov) * kk; if (first) zk = 0; first = false
-    const intro = calm || scrollY > 40 || sub[0] ? 1 : THREE.MathUtils.smootherstep(T, 1.4, 5), ik = 1 - intro // si parte in primo piano
-    const ep = e1.copy(ik > 0 ? p.set(x + .62, 1.70, -z - (wide ? 1.15 : .86)).lerp(cp, intro) : cp), el = e2.copy(ik > 0 ? r.set(x - (wide ? 0 : .13), 1.66, -z).lerp(cl, intro) : cl); let ef = mixf(27, fov, intro)
+    if (!entrato) T0 = T; const intro = (entrato && calm) || scrollY > 40 || sub[0] ? 1 : THREE.MathUtils.smootherstep(T - T0, .5, 4.1), ik = 1 - intro // si parte in primo piano
+    const ep = e1.copy(ik > 0 ? p.set(x + .62, 1.70, -z - (wide ? 1.15 : .86)).lerp(cp, intro) : cp), el = e2.copy(ik > 0 ? r.set(x - (wide ? 0 : -.12), 1.66, -z).lerp(cl, intro) : cl); let ef = mixf(27, fov, intro)
     // zoom sullo schermo
     if (zoom) ztv = tvs[zoom]; zk += ((zoom ? 1 : 0) - zk) * (1 - Math.exp(-dt * 3.6)); const ze = zk * zk * (3 - 2 * zk)
     if (ztv && zk > .002) { const t2 = Math.tan(20 * Math.PI / 180), d = Math.max(ztv.h / 2 / t2 * (ztv.h > ztv.w ? 1.42 : 1.3), ztv.w / 2 / t2 / camera.aspect * 1.07), dm = Math.min(d, 4.6), zf = 2 * Math.atan(t2 * d / dm) * 180 / Math.PI; zp.copy(ztv.C).addScaledVector(ztv.N, dm); zl.copy(ztv.C); ep.lerp(zp, ze); el.lerp(zl, ze); ef = mixf(ef, zf, ze) }
@@ -243,7 +256,9 @@ async function start () {
     window.__shot = (sec, simFrames, render = true) => { for (let i = 0; i < simFrames; i++) frame(1 / 30); if (render) { A.root.visible = !hideA; mir.render(camera); comp.render(1 / 30) } return { x: +P.x.toFixed(2), z: +P.z.toFixed(2), vel, here, row, sub: sub[row], cam: camera.position.toArray().map(v => +v.toFixed(2)) } }; window.__go = (r, k, z) => { sub[r] = k || 0; row = r; scrollTo(0, stopScroll(r)); zoomTo(null); if (z) zoomTo(ROWS[r].subs[k].tv) }
     window.__step = dt => draw(dt); window.__cam = (o, l, f) => { const a = A.root, m = a.localToWorld(new THREE.Vector3(...o)), t = a.localToWorld(new THREE.Vector3(...l)); camera.position.copy(m); camera.fov = f; camera.updateProjectionMatrix(); camera.lookAt(t); camera.updateMatrixWorld(); dof.cocMaterial.worldFocusDistance = m.distanceTo(t); mir.render(camera); comp.render(.03); comp.render(.03) }; window.__dbg = { scene, camera, A, renderer, sun, key, rim, THREE, comp }; window.__ready = true
   } else renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1000); last = t; if (dt > 0) { draw(dt); tune(dt) } })
-  $('#load').classList.add('off')
+  await pronta
+  if (qs.has('shot') && !qs.has('ingresso')) entra(false)
+  else { $('#load').classList.add('pronto'); const c = $('#con'), z = $('#senza'); c.onclick = () => entra(true); z.onclick = () => entra(false); if (!voce) { c.hidden = true; z.textContent = 'Entra' } ;(voce ? c : z).focus({ preventScroll: true, focusVisible: false }) }
 }
 
 // oggetti animati legati ai capitoli
@@ -285,4 +300,4 @@ class Grade extends Effect { constructor () { super('Grade', `void mainImage(con
 start().catch(fail)
 
 // senza WebGL restano i contenuti, in versione testo
-function fail (err) { console.error(err); $('#pct').textContent = 'Non riesco ad aprire la scena 3D su questo dispositivo.'; document.body.classList.add('flat'); setTimeout(() => $('#load').classList.add('off'), 1800) }
+function fail (err) { console.error(err); document.documentElement.classList.remove('fermo'); $('#pct').textContent = 'Non riesco ad aprire la scena 3D su questo dispositivo.'; document.body.classList.add('flat'); setTimeout(() => $('#load').classList.add('off'), 1800) }

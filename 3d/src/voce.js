@@ -31,7 +31,7 @@ export async function buildVoce (B, rows) {
     // apertura della bocca dal volume reale; null = voce spenta
     passo (dt) {
       if (!on) return null; let l = 0
-      if (ora) { an.getFloatTimeDomainData(dati); let e = 0; for (const x of dati) e += x * x; l = Math.min(1, Math.max(0, Math.sqrt(e / dati.length) - .012) * 7.5) ** .7 } else if (!muto && !scheda && !document.hidden) { fermo += dt; if (fermo > 28) { fermo = -30; di([caso('attesa')]) } }
+      if (ora) { an.getFloatTimeDomainData(dati); let e = 0; for (const x of dati) e += x * x; l = Math.min(1, Math.max(0, Math.sqrt(e / dati.length) - .015) * 3.5) ** .8 } else if (!muto && !scheda && !document.hidden) { fermo += dt; if (fermo > 28) { fermo = -30; di([caso('attesa')]) } }
       liv += (l - liv) * (1 - Math.exp(-dt * (l > liv ? 32 : 18))); return { liv, parla: !!ora, muto }
     },
   }

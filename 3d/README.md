@@ -5,6 +5,7 @@ Scorri e il mio avatar cammina in ufficio. In basso si va di tappa in tappa, di 
 - `npm i && npm run dev` per lavorarci
 - `npm run single` crea `portfolio-3d.html`, un file solo da aprire ovunque
 - testi e tappe stanno in `src/content.js`
+- voce: copione e audio originali in `voce/`; `sh voce/prepara.sh voce/originali` rifà le versioni leggere per il web
 
 Bozza: da rivedere e provare prima di pubblicarla.
 

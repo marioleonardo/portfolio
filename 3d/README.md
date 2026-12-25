@@ -1,0 +1,11 @@
+# Portfolio 3D
+
+Scorri e il mio avatar cammina in ufficio, raccontando i progetti.
+
+- `npm i && npm run dev` per lavorarci
+- `npm run single` crea `portfolio-3d.html`, un file solo da aprire ovunque
+- testi e tappe stanno in `src/content.js`
+
+Bozza: da rivedere e provare prima di pubblicarla.
+
+Crediti: corpo, scheletro e animazioni da [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT). La base di testa, occhi, ciglia e denti viene da MakeHuman 1.1.1 (AGPLv3): controllare la licenza prima di pubblicare.

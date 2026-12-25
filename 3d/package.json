@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "single": "vite build && node single.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "n8ao": "^1.10.3",
+    "postprocessing": "^6.37.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

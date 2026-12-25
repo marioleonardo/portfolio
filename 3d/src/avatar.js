@@ -157,9 +157,10 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
     lod (d) { const g = hair.geometry; g.setDrawRange(0, Math.floor(g.index.count / 6 * (lite ? 1 : THREE.MathUtils.clamp(1.7 - d * .3, .75, 1))) * 6) },
     fine: [beard, brows, mesh.lashes, mesh.teeth],
     hello () { hi_ = 2.6 },
-    update (dt, dist, speed, present, look, name = 'base', aim = null) {
+    update (dt, dist, speed, present, look, name = 'base', aim = null, vo = null) {
+      if (vo && !vo.parla) present = Math.min(present, vo.muto ? 0 : .35) // in silenzio sta tranquillo
       time += dt; const k = 1 - Math.exp(-dt * 7); w += (Math.min(1, Math.abs(speed) / .9) - w) * k
-      if (present > .5 && !on) { on = true; tOn = time; const [g, t] = FROM[name] || FROM.base; if (talk < .3 || g !== ge) act[g].time = t; ge = g } if (present < .1) on = false
+      if (present > .3 && !on) { on = true; tOn = time; const [g, t] = FROM[name] || FROM.base; if (talk < .3 || g !== ge) act[g].time = t; ge = g } if (present < .1) on = false
       talk += (present * (1 - w) - talk) * (1 - Math.exp(-dt * 3.2)); const tk = talk * talk * (3 - 2 * talk); hi_ = Math.max(0, hi_ - dt)
       act.walk.setEffectiveWeight(w); phase += Math.abs(dist - lastD) / (STRIDE * Math.max(.5, w)); lastD = dist; act.walk.time = phase % 1 * T
       for (const g of GE) { gw[g] += ((g === ge ? 1 : 0) - gw[g]) * (1 - Math.exp(-dt * 3)); act[g].setEffectiveWeight((1 - w) * tk * gw[g]); if (act[g].time > act[g].getClip().duration - 1) act[g].time = 1 }
@@ -187,7 +188,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       if (time > next) { blink = 1; next = time + 2.2 + Math.random() * 3.4 } blink = Math.max(0, blink - dt * 6.5); const b = Math.sin(Math.min(1, blink) * Math.PI)
       face('blinkL', b); face('blinkR', b); // espressione viva: il sorriso va e viene, la bocca si muove a frasi con pause
       const wave = Math.sin(time * .43) * .5 + Math.sin(time * .71 + 2) * .5, phrase = THREE.MathUtils.smoothstep(Math.sin(time * .9) + Math.sin(time * .37 + 1) * .6, -.25, .35), syl = Math.max(0, Math.sin(time * 13.1) * .45 + Math.sin(time * 8.3 + 1) * .4 + Math.sin(time * 4.7) * .3)
-      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); face('open', talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
+      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); face('open', vo ? vo.liv * (.42 + .1 * Math.sin(time * 9)) : talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
     },
   }
 }

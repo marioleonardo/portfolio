@@ -8,6 +8,7 @@ import { ROWS } from './content.js'
 import { buildPath, lane } from './path.js'
 import { buildScreens } from './screens.js'
 import { buildOffice, floorMirror, skyline, textPlane } from './office.js'
+import { buildVoce } from './voce.js'
 import { buildAvatar } from './avatar.js'
 
 const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), small = Math.min(innerWidth, innerHeight) < 600, low = qs.has('low')
@@ -27,7 +28,7 @@ const secs = ROWS.map((r, i) => {
     s.els = s.bubbles.map(b => {
       const d = document.createElement(b.href ? 'a' : 'button'); d.className = 'b' + (s.tv ? ' pill' : '') + (b.go !== undefined ? ' go' : ''); d.style.setProperty('--c', s.color); d.style.visibility = 'hidden'
       if (b.href) { d.href = b.href; d.target = '_blank'; d.rel = 'noopener' } else d.onclick = () => b.go !== undefined ? room(b.go) : card(b, s)
-      d.innerHTML = `<b>${b.t}</b>` + (b.d ? `<span>${b.d}</span>` : '') + chips(b) + flow(b); $('#bubbles').append(d)
+      d.dataset.i = s.bubbles.indexOf(b); d.innerHTML = `<b>${b.t}</b>` + (b.d ? `<span>${b.d}</span>` : '') + chips(b) + flow(b); $('#bubbles').append(d)
       return { d, w: [svg('path', '', s.color), svg('path', 'p', s.color)], c: (c => (c.setAttribute('r', 4), c))(svg('circle', '', s.color)), k: 0, x: 0, y: 0 }
     })
     s.hub = [svg('path', '', s.color), svg('path', 'p', s.color)]
@@ -36,24 +37,27 @@ const secs = ROWS.map((r, i) => {
 })
 const stopScroll = i => secs[i].offsetTop + (i ? innerHeight * .3 : 0)
 const at = () => { let i = 0; while (i < ROWS.length - 1 && scrollY >= stopScroll(i + 1) - innerHeight * .15) i++; return i }
-let row = 0, zoom = null, shown = null, moved = 0
+let voce = null, row = 0, zoom = null, shown = null, moved = 0
 const cur = () => ROWS[row].subs[sub[row]]
-function room (k) { const n = THREE.MathUtils.clamp(k, 0, ROWS[row].subs.length - 1); zoomTo(null); if (n === sub[row]) return; sub[row] = n; moved = performance.now(); if (Math.abs(scrollY - stopScroll(row)) > innerHeight * .3) scrollTo({ top: stopScroll(row), behavior: 'smooth' }) }
+function room (k) { const n = THREE.MathUtils.clamp(k, 0, ROWS[row].subs.length - 1); zoomTo(null); if (n === sub[row]) return; voce?.parti(n > sub[row] ? 'lato' : 'indietro'); sub[row] = n; moved = performance.now(); if (Math.abs(scrollY - stopScroll(row)) > innerHeight * .3) scrollTo({ top: stopScroll(row), behavior: 'smooth' }) }
 $('#prev').onclick = () => room(sub[row] - 1); $('#next').onclick = () => room(sub[row] + 1)
 
 // scheda con i dettagli
 const dlg = $('#card')
-function card (b, s) { dlg.style.setProperty('--c', s.color); dlg.querySelector('h3').textContent = b.t; $('#body').innerHTML = `<p>${b.more || b.d}</p>` + (b.ecg ? '<svg class="ecg" viewBox="0 0 220 34" preserveAspectRatio="none"><path d="M0 20h38l5-5 5 5h9l4-17 6 28 5-11h40l5-5 5 5h9l4-17 6 28 5-11h34l5-5 5 5h9l4-17 6 28 5-11h10"/></svg>' : '') + flow(b) + chips(b); dlg.showModal() }
+function card (b, s) { dlg.style.setProperty('--c', s.color); dlg.querySelector('h3').textContent = b.t; $('#body').innerHTML = `<p>${b.more || b.d}</p>` + (b.ecg ? '<svg class="ecg" viewBox="0 0 220 34" preserveAspectRatio="none"><path d="M0 20h38l5-5 5 5h9l4-17 6 28 5-11h40l5-5 5 5h9l4-17 6 28 5-11h34l5-5 5 5h9l4-17 6 28 5-11h10"/></svg>' : '') + flow(b) + chips(b); dlg.showModal(); voce?.scheda(s, s.bubbles.indexOf(b)) }
+dlg.addEventListener('close', () => voce?.chiudi())
 $('#x').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close() }
 
 // schermi: un tocco avvicina, il secondo porta al link
 function zoomTo (id) {
   if (zoom === id) return; zoom = id; document.body.classList.toggle('zoom', !!id); $('#tvbar').classList.toggle('on', !!id)
-  if (id) { const s = cur(), o = $('#open'); o.style.display = s.link ? '' : 'none'; o.href = s.link || '#'; o.textContent = s.cta || 'Apri il sito'; zoomY = scrollY }
+  if (id) { const s = cur(), o = $('#open'); o.style.display = s.link ? '' : 'none'; o.href = s.link || '#'; o.textContent = s.cta || 'Apri il sito'; zoomY = scrollY; voce?.schermo(!!s.link) }
 }
 let zoomY = 0, rectOf = () => [innerWidth * .3, innerHeight * .3, innerWidth * .4, innerHeight * .3]
 const jump = $('#jump')
+let fuori = false; addEventListener('focus', () => { if (fuori) { fuori = false; voce?.torna() } })
 function leave (url) {
+  voce?.link(); fuori = true
   const [x, y, w, h] = rectOf(), full = { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px', opacity: 1 }
   jump.style.setProperty('--c', cur().color); jump.firstChild.textContent = new URL(url).hostname.replace('www.', ''); jump.style.visibility = 'visible'
   jump.animate([{ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 0 }, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 1, offset: .25 }, full], { duration: calm ? 1 : 720, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).onfinish = () => {
@@ -106,6 +110,7 @@ async function start () {
   comp.addPass(new EffectPass(camera, new SMAAEffect(), new NoiseEffect({ premultiply: true, blendFunction: BlendFunction.SOFT_LIGHT })))
   comp.passes.at(-1).effects?.[1] && (comp.passes.at(-1).effects[1].blendMode.opacity.value = .13)
 
+  buildVoce(B, ROWS).then(v => { voce = v; window.__voce = v; if (!v) return; const b = $('#voce'); b.hidden = false; document.body.classList.add('ha-voce'); if (shown) v.arriva(shown); b.onclick = () => { const on = v.accendi(); b.setAttribute('aria-pressed', on); b.lastChild.textContent = on ? 'Voce attiva' : 'Attiva la voce' } })
   const size = () => { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); comp.setSize(w, h); const r = renderer.getPixelRatio(); mir.size(w * r, h * r); wires.setAttribute('viewBox', `0 0 ${w} ${h}`) }
 
   // ---- percorso: scroll e stanze decidono la meta, l'avatar ci cammina
@@ -115,7 +120,7 @@ async function start () {
   addEventListener('resize', () => { size(); if (port !== portrait()) { port = portrait(); path = buildPath(port, stand) } }); size()
   const S = { r: 0, u: 0, z: ROWS[0].z } // la "carota": un passo avanti lungo il percorso
   const target = () => {
-    const y = scrollY, i = at(); if (i !== row) { sub[row] = 0; row = i; zoomTo(null) }
+    const y = scrollY, i = at(); if (i !== row) { voce?.parti(Math.abs(i - row) > 1 ? 'salto' : i > row ? 'avanti' : 'indietro'); sub[row] = 0; row = i; zoomTo(null) }
     const a = stopScroll(i) + innerHeight * .35, b = i < ROWS.length - 1 ? stopScroll(i + 1) - innerHeight * .15 : a + 1, t = i < ROWS.length - 1 ? THREE.MathUtils.clamp((y - a) / (b - a), 0, 1) : 0
     return t > 0 ? { r: i, u: 0, z: mixf(ROWS[i].z, ROWS[i + 1].z, t), t } : { r: i, u: path.B[i].at[sub[i]], z: ROWS[i].z, t: 0 }
   }
@@ -164,7 +169,7 @@ async function start () {
     const hh = calm ? 0 : (.006 + vel * .008) * (1 - ze); camera.position.set(ep.x + Math.sin(T * 1.1) * hh, ep.y + Math.sin(T * 1.7 + 1) * hh, ep.z); if (camera.position.x > -4.5) camera.position.x = Math.min(camera.position.x, 4.5); camera.position.z = Math.max(camera.position.z, -39.8); camera.lookAt(el); camera.fov = ef
     sh += ((wide ? .15 * intro : 0) * (1 - ze) - sh) * (first ? 1 : 1 - Math.exp(-dt * 4)); if (sh > .001) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * sh, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     A.pixel(2 * Math.tan(ef * Math.PI / 360) / renderer.domElement.height)
-    A.update(dt, dist, vel > step ? vel : step, here, camera.position, st.pose || (tv ? 'schermo' : 'base'), tv && here > .5 ? aim.copy(tv.C) : null)
+    A.update(dt, dist, vel > step ? vel : step, here, camera.position, st.pose || (tv ? 'schermo' : 'base'), tv && here > .5 ? aim.copy(tv.C) : null, voce?.passo(dt))
     // luci da set che seguono la scena; nelle stanze interne il sole non entra
     sun.intensity = 7.2 * (1 - ss(-x, 5.5, 8)); scene.environmentIntensity = 1.12 - .1 * bw; sun.target.position.set(x - .4, .8, -z - 2. * (1 - bw)); sun.position.copy(sun.target.position).addScaledVector(sd, -20)
     const fx = cp.x - x, fz = cp.z + z, fd = Math.max(.01, Math.hypot(fx, fz)); key.position.set(fx, 0, fz).setLength(1.9).add(hand.set(x - .7, 2.45, -z)); key.target.position.set(x, 1.74, -z); rim.position.set(x - 1.4 * fx / fd - .8 * fz / fd, 2.5, -z - 1.4 * fz / fd + .8 * fx / fd); rim.target.position.set(x, 1.4, -z); rim.color.set(st.color); fill.position.set(x + fx * .8, 1.45, -z + fz * .8); key.intensity = 11 + 4 * bw; fill.intensity = (2.8 + 2 * bw) * Math.min(1, fd * fd * .64 / 2.9)
@@ -178,7 +183,7 @@ async function start () {
     const W = innerWidth, HH = innerHeight, wide = matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches, on = h > .55
     if (st !== shown && !on) cap.classList.remove('on')
     if (on && shown !== st) {
-      shown = st; cap.style.setProperty('--c', st.color); $('#cap em').textContent = st.tag; $('#cap h2').textContent = st.title; $('#cap p').textContent = st.text; cap.classList.toggle('tv', !!st.tv); const R = ROWS[st.row].subs; cap.classList.toggle('solo', R.length < 2)
+      shown = st; voce?.arriva(st); cap.style.setProperty('--c', st.color); $('#cap em').textContent = st.tag; $('#cap h2').textContent = st.title; $('#cap p').textContent = st.text; cap.classList.toggle('tv', !!st.tv); const R = ROWS[st.row].subs; cap.classList.toggle('solo', R.length < 2)
       $('#dots').innerHTML = R.map((_, i) => `<i class="${i === st.k ? 'on' : ''}"></i>`).join(''); side.style.setProperty('--c', st.color); for (const [b, d] of [['#prev', -1], ['#next', 1]]) { const s = R[st.k + d]; $(b).disabled = !s; if (s) $(b + ' span').textContent = s.nav || ROWS[st.row].nav }
     }
     if (on) { cap.classList.add('on'); capTop = cap.offsetTop } side.classList.toggle('on', on && ROWS[st.row].subs.length > 1 && !zoom)
@@ -212,7 +217,7 @@ async function start () {
   const pick = e => { pt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(pt, camera); const t = ray.intersectObjects(meshes)[0]; if (t && t.distance < 12) return t.object.userData.tv; return ray.ray.distanceToPoint(wp.set(P.x, 1.35, -P.z)) < .36 ? 'io' : null }
   const gl = renderer.domElement
   gl.addEventListener('pointermove', e => { if (!touch) gl.style.cursor = pick(e) ? 'pointer' : '' })
-  gl.addEventListener('click', e => { const h = pick(e); if (zoom) { if (h === zoom) { const s = cur(); if (s.link) leave(s.link) } else zoomTo(null); return } if (h === 'io') return A.hello(); if (!h) return; const s = all.find(s => s.tv === h); if (s === cur()) zoomTo(h); else if (s.row === row) room(s.k) })
+  gl.addEventListener('click', e => { const h = pick(e); if (zoom) { if (h === zoom) { const s = cur(); if (s.link) leave(s.link) } else zoomTo(null); return } if (h === 'io') { voce?.tocca(); return A.hello() }; if (!h) return; const s = all.find(s => s.tv === h); if (s === cur()) zoomTo(h); else if (s.row === row) room(s.k) })
   rectOf = () => { const v = tvs[cur().tv], a = scr(wp.copy(v.C).addScaledVector(v.R, -v.w / 2).setY(v.C.y + v.h / 2), new THREE.Vector3()), b = scr(wp.copy(v.C).addScaledVector(v.R, v.w / 2).setY(v.C.y - v.h / 2), new THREE.Vector3()); return [a.x, a.y, b.x - a.x, b.y - a.y] }
 
   // qualita' adattiva: se il dispositivo fatica scende la risoluzione, poi lo sfocato

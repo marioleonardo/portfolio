@@ -101,7 +101,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
   })
   const [n, k] = hi.hair, [n2, k2] = hi.beard, tot = (n * k + n2 * k2) * 3, raw = new Uint16Array(hairBuf, 0, tot), mo = new Int8Array(hairBuf, tot * 2), P = new Float32Array(raw.length)
   for (let i = 0; i < raw.length; i++) P[i] = hi.lo[i % 3] + raw[i] / 65535 * (hi.hi[i % 3] - hi.lo[i % 3])
-  const a = n * k * 3, hair = strands(lite ? P.subarray(0, a) : smooth(P, n, k), lite ? n >> 1 : n, lite ? k : k * 2 - 1, '#1c130e', lite ? .0004 : .00019, .22, '.00016'), nb = (n2 - hi.brows)
+  const a = n * k * 3, hair = strands(lite ? P.subarray(0, a) : smooth(P, n, k), lite ? n >> 1 : n, lite ? k : k * 2 - 1, '#130d0a', lite ? .0004 : .00019, .22, '.00016'), nb = (n2 - hi.brows)
   const beard = strands(P.subarray(a, a + nb * k2 * 3), nb, k2, '#2b1c13', .00005, .4, '.00007', mo, hi.ms), brows = strands(P.subarray(a + nb * k2 * 3), hi.brows, k2, '#120a07', .00008, .3, '.00009', mo.subarray(nb * 9), hi.ms)
   const hg = new THREE.Group(); hg.position.fromArray(hi.offset); hg.scale.setScalar(hi.scale); hg.add(hair, beard, brows); bone.head.add(hg)
   const sp = mesh.skin.geometry.attributes.position, aH = new Float32Array(sp.count), hb = bone.head.getWorldPosition(new THREE.Vector3()).add(hg.position)

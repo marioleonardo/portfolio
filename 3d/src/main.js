@@ -130,13 +130,13 @@ async function start () {
   function frame (dt) {
     T += dt; const tg = target(); let c = path.point(S), rem = Math.hypot(c[0] - P.x, c[1] - P.z) + path.left(S, tg)
     // meta lontana: stacco al nero e si riparte a due passi dall'arrivo
-    if (cut <= 0 && rem > 11) { cut = .7; cutDone = false }
+    if (cut <= 0 && rem > 13) { cut = .7; cutDone = false }
     if (cut > 0) {
       cut -= dt; if (cut < .35 && !cutDone) { cutDone = true; for (let i = 0; i < 2000 && path.left(S, tg) > 2.2; i++) path.step(S, tg, .05); c = path.point(S);[P.x, P.z] = c; path.step(S, tg, .7); c = path.point(S); rem = 2.2; vel = 1.3; yaw = course = Math.atan2(c[0] - P.x, P.z - c[1]); turn = 0; first = true; bw = ROWS[S.r].door && S.u > .8 ? 1 : 0 }
       veil.style.opacity = Math.max(0, 1 - Math.abs(cut - .35) / .3)
     }
     go(tg, .75); c = path.point(S); const dx = c[0] - P.x, dz = c[1] - P.z, dl = Math.hypot(dx, dz); rem = dl + path.left(S, tg)
-    const want = Math.min(rem * 2.2, 1.55 + .55 * ss(rem, 2.5, 6)); vel += (want - vel) * (1 - Math.exp(-dt * 5)); if (rem < .012) vel = 0
+    const want = Math.min(rem * 2.2, 1.5 + .75 * ss(rem, 2.5, 6.5)); vel += (want - vel) * (1 - Math.exp(-dt * 5)); if (rem < .012) vel = 0
     if (dl > 1e-4) { const m = Math.min(vel * dt, dl); P.x += dx / dl * m; P.z += dz / dl * m; if (rem > .15) course += ang(Math.atan2(dx, -dz), course) * (1 - Math.exp(-dt * 7)) } dist += vel * dt
     const { x, z } = P, d0 = tg.t > 0 ? Math.min(Math.abs(z - ROWS[tg.r].z), Math.abs(z - ROWS[tg.r + 1].z)) + S.u : rem
     if (tg.t > 0) st = Math.abs(z - ROWS[tg.r].z) < Math.abs(z - ROWS[tg.r + 1].z) ? ROWS[tg.r].subs[0] : ROWS[tg.r + 1].subs[0]; else st = cur()
@@ -159,15 +159,15 @@ async function start () {
     const ep = e1.copy(ik > 0 ? p.set(x + .62, 1.70, -z - (wide ? 1.15 : .86)).lerp(cp, intro) : cp), el = e2.copy(ik > 0 ? r.set(x - (wide ? 0 : .13), 1.66, -z).lerp(cl, intro) : cl); let ef = mixf(27, fov, intro)
     // zoom sullo schermo
     if (zoom) ztv = tvs[zoom]; zk += ((zoom ? 1 : 0) - zk) * (1 - Math.exp(-dt * 3.6)); const ze = zk * zk * (3 - 2 * zk)
-    if (ztv && zk > .002) { const t2 = Math.tan(20 * Math.PI / 180), d = Math.max(ztv.h / 2 / t2 * 1.22, ztv.w / 2 / t2 / camera.aspect * 1.07), dm = Math.min(d, 4.6), zf = 2 * Math.atan(t2 * d / dm) * 180 / Math.PI; zp.copy(ztv.C).addScaledVector(ztv.N, dm); zl.copy(ztv.C); ep.lerp(zp, ze); el.lerp(zl, ze); ef = mixf(ef, zf, ze) }
+    if (ztv && zk > .002) { const t2 = Math.tan(20 * Math.PI / 180), d = Math.max(ztv.h / 2 / t2 * (ztv.h > ztv.w ? 1.42 : 1.3), ztv.w / 2 / t2 / camera.aspect * 1.07), dm = Math.min(d, 4.6), zf = 2 * Math.atan(t2 * d / dm) * 180 / Math.PI; zp.copy(ztv.C).addScaledVector(ztv.N, dm); zl.copy(ztv.C); ep.lerp(zp, ze); el.lerp(zl, ze); ef = mixf(ef, zf, ze) }
     hideA = wide && zk > .55
     const hh = calm ? 0 : (.006 + vel * .008) * (1 - ze); camera.position.set(ep.x + Math.sin(T * 1.1) * hh, ep.y + Math.sin(T * 1.7 + 1) * hh, ep.z); if (camera.position.x > -4.5) camera.position.x = Math.min(camera.position.x, 4.5); camera.position.z = Math.max(camera.position.z, -39.8); camera.lookAt(el); camera.fov = ef
     sh += ((wide ? .15 * intro : 0) * (1 - ze) - sh) * (first ? 1 : 1 - Math.exp(-dt * 4)); if (sh > .001) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * sh, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     A.pixel(2 * Math.tan(ef * Math.PI / 360) / renderer.domElement.height)
     A.update(dt, dist, vel > step ? vel : step, here, camera.position, st.pose || (tv ? 'schermo' : 'base'), tv && here > .5 ? aim.copy(tv.C) : null)
     // luci da set che seguono la scena; nelle stanze interne il sole non entra
-    sun.intensity = 7.2 * (1 - ss(-x, 5.5, 8)); scene.environmentIntensity = 1.12 - .35 * bw; sun.target.position.set(x - .4, .8, -z - 2. * (1 - bw)); sun.position.copy(sun.target.position).addScaledVector(sd, -20)
-    const fx = cp.x - x, fz = cp.z + z, fd = Math.max(.01, Math.hypot(fx, fz)); key.position.set(fx, 0, fz).setLength(1.9).add(hand.set(x - .7, 2.45, -z)); key.target.position.set(x, 1.74, -z); rim.position.set(x - 1.4 * fx / fd - .8 * fz / fd, 2.5, -z - 1.4 * fz / fd + .8 * fx / fd); rim.target.position.set(x, 1.4, -z); rim.color.set(st.color); fill.position.set(x + fx * .8, 1.45, -z + fz * .8); fill.intensity = 2.8 * Math.min(1, fd * fd * .64 / 2.9)
+    sun.intensity = 7.2 * (1 - ss(-x, 5.5, 8)); scene.environmentIntensity = 1.12 - .1 * bw; sun.target.position.set(x - .4, .8, -z - 2. * (1 - bw)); sun.position.copy(sun.target.position).addScaledVector(sd, -20)
+    const fx = cp.x - x, fz = cp.z + z, fd = Math.max(.01, Math.hypot(fx, fz)); key.position.set(fx, 0, fz).setLength(1.9).add(hand.set(x - .7, 2.45, -z)); key.target.position.set(x, 1.74, -z); rim.position.set(x - 1.4 * fx / fd - .8 * fz / fd, 2.5, -z - 1.4 * fz / fd + .8 * fx / fd); rim.target.position.set(x, 1.4, -z); rim.color.set(st.color); fill.position.set(x + fx * .8, 1.45, -z + fz * .8); key.intensity = 11 + 4 * bw; fill.intensity = (2.8 + 2 * bw) * Math.min(1, fd * fd * .64 / 2.9)
     if (dof.cocMaterial) dof.cocMaterial.worldFocusDistance = mixf(camera.position.distanceTo(hand.set(x, 1.6, -z)), ztv ? camera.position.distanceTo(ztv.C) : 2, ze); dof.cocMaterial.focusRange = mixf(2.6, 7, tv ? near : 0)
     live(T, P); ui(ik > .25 || zoom ? 0 : here, tg.t, dt)
   }
@@ -187,7 +187,7 @@ async function start () {
     if (on) { // posto di ogni nuvoletta
       const E = st.els, n = E.length
       if (wide) { let x = 20, rows = [[]]; for (const o of E) { const bw = o.d.offsetWidth; if (x + bw > W - 46 && rows.at(-1).length) { rows.push([]); x = 20 } o.x = x + bw / 2; rows.at(-1).push(o); x += bw + 8 } rows.forEach((g, i) => g.forEach(o => { o.y = capTop - 34 - (rows.length - 1 - i) * 54 })) }
-      else if (st.tv) { const v = tvs[st.tv], tall = v.h > v.w; let tot = E.reduce((a, o) => a + o.d.offsetWidth + 14, -14); wp.copy(v.C); wp.y -= v.h / 2; scr(wp, Q); let x = THREE.MathUtils.clamp(Q.x - tot / 2, W * .36, W - tot - 40); if (tall) { wp.copy(v.C).addScaledVector(v.R, v.w / 2); scr(wp, Q); E.forEach((o, i) => { o.x = Math.min(Q.x + 40 + o.d.offsetWidth / 2, W - o.d.offsetWidth / 2 - 24); o.y = HH * (.36 + i * .13) }) } else for (const o of E) { o.x = x + o.d.offsetWidth / 2; o.y = Math.min(Q.y + 52, HH - 170); x += o.d.offsetWidth + 14 } }
+      else if (st.tv) { const v = tvs[st.tv], tall = v.h > v.w; let tot = E.reduce((a, o) => a + o.d.offsetWidth + 14, -14); wp.copy(v.C); wp.y -= v.h / 2; scr(wp, Q); let x = THREE.MathUtils.clamp(Q.x - tot / 2, W * .37, W - tot - 40); if (tall) x = Math.max(W * .37, W * .95 - tot); for (const o of E) { o.x = x + o.d.offsetWidth / 2; o.y = tall ? HH - 150 : Math.min(Q.y + 52, HH - 150); x += o.d.offsetWidth + 14 } }
       else E.forEach((o, j) => { o.x = W * .5 + Math.min(W * .30, 430) + [0, 46, -14][j]; o.y = HH * (n === 2 ? [.30, .56] : [.24, .45, .65])[j] })
     }
     for (const s of all) {

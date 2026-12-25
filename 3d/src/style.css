@@ -22,6 +22,7 @@ nav a:hover{color:#fff;background:#ffffff1f}nav a.on{background:#fff;color:#111}
 #cap em{font-style:normal;font-size:14px;font-weight:600;margin-bottom:12px;align-self:flex-start;padding:4px 11px;border-radius:12px;background:var(--c);color:#150d14}
 #cap h2{font-size:clamp(34px,4.3vw,62px);line-height:1;letter-spacing:-.025em;font-weight:750;text-shadow:0 2px 34px #0009;text-wrap:balance}
 #cap p{margin-top:14px;font-size:clamp(16px,1.3vw,20px);line-height:1.45;text-shadow:0 1px 14px #000c}
+#cap.tv{max-width:36vw}#cap.tv h2{font-size:clamp(30px,3.4vw,50px)}
 #act{display:none;margin-top:18px}#cap.tv #act{display:flex}#cap.on #act{pointer-events:auto}
 #look,#tvbar>*{padding:12px 20px;border-radius:24px;background:#fff;color:#111;font-weight:600;font-size:15px;text-decoration:none;min-height:46px;transition:transform .2s}
 #look:hover,#tvbar>*:hover{transform:scale(1.04)}
@@ -37,7 +38,7 @@ nav a:hover{color:#fff;background:#ffffff1f}nav a.on{background:#fff;color:#111}
 .b b{display:flex;justify-content:space-between;gap:10px;font-size:16px}.b b::after{content:"+";color:var(--c);font-size:20px;line-height:18px}a.b b::after{content:"↗";font-size:16px}
 .b.go b::after{content:"→";font-size:17px}
 .b>span{display:block;margin-top:4px;font-size:14px;line-height:1.42;color:#fffd}
-.b.pill{width:auto;padding:12px 18px;border-radius:24px;white-space:nowrap}.b.pill>span{display:none}
+.b.pill{width:auto;padding:12px 18px;border-radius:24px;white-space:nowrap}.b.pill>span{display:none!important}
 .chips{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:8px!important}
 .chips u{text-decoration:none;font-size:13px;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 24%,#0000);color:#fff}
 .flow{display:flex!important;align-items:center;margin-top:9px}
@@ -75,8 +76,8 @@ nav a:hover{color:#fff;background:#ffffff1f}nav a.on{background:#fff;color:#111}
   nav{position:fixed;right:4px;top:34%;flex-direction:column;gap:0}
   nav a{padding:0;width:36px;height:32px;font-size:0;display:grid;place-items:center;background:none!important}nav a::before{content:"";width:7px;height:7px;border-radius:4px;background:#fff8;transition:.3s;box-shadow:0 0 8px #0008}nav a.on::before{height:22px;background:#fff}
   #ui::before{inset:48% 0 0 0;background:linear-gradient(#0b071000,#0b0710d9 42%,#0b0710f5)}
-  #cap{right:0;max-width:none;padding-bottom:calc(92px + env(safe-area-inset-bottom))}#cap.solo{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
-  #cap em{font-size:13px;margin-bottom:9px}#cap h2{font-size:clamp(28px,8.4vw,38px)}#cap p{font-size:16px;line-height:1.4;margin-top:9px}
+  #cap,#cap.tv{right:0;max-width:none;padding-bottom:calc(92px + env(safe-area-inset-bottom))}#cap.solo{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+  #cap em{font-size:13px;margin-bottom:9px}#cap h2,#cap.tv h2{font-size:clamp(28px,8.4vw,38px)}#cap p{font-size:16px;line-height:1.4;margin-top:9px}
   #act{margin-top:13px}#look{width:100%}
   #side{left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));justify-content:space-between;gap:8px}
   #side button{height:48px;padding:0 14px;max-width:39vw;font-size:14px}#side span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

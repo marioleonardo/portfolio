@@ -1,6 +1,6 @@
 # Portfolio 3D
 
-Scorri e il mio avatar cammina in ufficio, raccontando i progetti.
+Scorri e il mio avatar cammina in ufficio. In basso si va di tappa in tappa, di lato si entra nelle stanze e nei singoli progetti. Nuvolette e schermi si toccano.
 
 - `npm i && npm run dev` per lavorarci
 - `npm run single` crea `portfolio-3d.html`, un file solo da aprire ovunque

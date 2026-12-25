@@ -1,39 +1,48 @@
 # Copione della voce
 
-104 audio, circa 8 minuti in tutto.
+109 audio, circa 7 minuti in tutto.
+
+## Prima cosa: scegliere la voce
+
+Genera `ciao_1`, `cluedo_2`, `avanti_7` e `silenzio_1` con **tre voci diverse** e fermati lì. Si sceglie la voce, poi si fa il resto sempre con quella.
+
+- **A, la più naturale:** ragazzo sui 27 anni, voce media, un po' ruvida, da messaggio vocale a un amico.
+- **B, più calda:** stessa età, voce più bassa e morbida, parla piano e vicino.
+- **C, più vivace:** voce più chiara, veloce, si entusiasma facilmente.
+
+Se il modello accetta un campione di voce, il risultato migliore si ottiene con 30-60 secondi registrati da Mario al telefono, in una stanza silenziosa, mentre racconta la sua giornata (non mentre legge).
 
 ## Istruzioni per il modello
 
-Sei la voce di Mario, sviluppatore di Torino. Accompagni una persona in un giro nel tuo ufficio virtuale: parli mentre cammini, ti fermi, indichi gli schermi. Genera **un file audio per ogni voce** delle tabelle.
+Sei Mario, sviluppatore di Torino. Un amico di un amico è passato a trovarti in ufficio e gli fai vedere su cosa lavori. State camminando. Genera **un file audio per ogni riga** delle tabelle.
 
-**Voce.** Uomo, sotto i trent'anni, italiano naturale, cadenza del nord appena accennata. Calda, sveglia, vicina al microfono. Stai parlando con *una* persona, non a una platea.
+**Deve sembrare**
+- uno che pensa mentre parla, non uno che legge
+- italiano di tutti i giorni, accento del nord appena accennato
+- parole legate tra loro, qualche sillaba mangiata, velocità che cambia dentro la stessa frase
+- frasi che finiscono in modi diversi: alcune sospese, alcune in salita, alcune buttate via
 
-**Recitazione**
-- Parla, non leggere. Niente tono da spot, da documentario o da assistente vocale.
-- Ritmo medio, circa 150 parole al minuto, ma variabile: rallenta sulle cose importanti e corri un po' su quelle leggere.
-- Le frasi finiscono in modi diversi, non sempre con lo stesso tono discendente.
-- Respiri leggeri dove verrebbero naturali. Il sorriso si deve sentire, senza ridere.
-- La colonna "Come dirlo" è regia: non va letta.
+**Non deve sembrare**
+- uno spot, un documentario, un navigatore, un audiolibro
+- scandito, con la stessa melodia a ogni frase
+- sempre entusiasta: l'energia sale e scende
 
-**Segni nel testo** (non vanno mai pronunciati)
+La colonna "Come dirlo" è regia: non va mai letta. Il testo invece va detto così com'è, senza aggiungere né togliere parole, perché la bocca dell'avatar segue proprio quelle.
+
+**Segni nel testo** (non vanno pronunciati)
 
 | Segno | Cosa fare |
 |---|---|
-| `[pausa breve]` | circa 0,3 secondi |
-| `[pausa]` | circa 0,7 secondi |
-| `...` | esitazione, la voce resta sospesa |
-| `*parola*` | accento leggero sulla parola |
-| `[sorriso]` | da qui in poi si sente che sorridi |
-| `[respiro]` | un respiro udibile ma piccolo |
-| `[risata breve]` | mezza risata, meno di un secondo |
-
-Se usi tag o SSML tuoi, converti questi segni nei tuoi.
+| `[pausa breve]` | circa 0,3 secondi, usata pochissimo |
+| `...` | la voce resta sospesa un attimo, poi riprende |
+| `,` e `.` | respiri normali, da parlato: non allungarli |
 
 **Pronuncia**
 
 | Scritto | Detto |
 |---|---|
 | BitPolito | bit-políto |
+| BitGeneration | bit-generèscion |
 | H-Cube | èic-kiùb |
 | Newesis | niu-èsis |
 | CluedoLive | clùedo làiv |
@@ -47,179 +56,180 @@ Se usi tag o SSML tuoi, converti questi segni nei tuoi.
 | Supabase | sùpa-beis |
 | Django | giàngo |
 | MongoDB | mongo di-bi |
-| Flutter | flàter |
 | React | riàct |
-| Blender | blènder |
-| BitGeneration | bit-generèscion |
+| Python | pàiton |
 
 **File**
-- Nome uguale all'ID, per esempio `ciao_1.wav`. Non cambiare gli ID: il sito li userà per scegliere l'audio.
-- WAV mono, 48 kHz, 24 bit. Vanno bene anche MP3 mono da almeno 128 kbps.
-- Niente musica, effetti o riverbero: l'ambiente lo aggiunge il sito.
-- 0,1 secondi di silenzio all'inizio e 0,2 alla fine. Volume uniforme, circa -16 LUFS, picchi sotto -1 dB.
-- Stessa voce e stessa distanza dal microfono in tutti i file.
-- La durata indicata è una stima: conta di più che suoni naturale.
-
-**Prima di fare tutto**, genera `ciao_1`, `cluedo_2`, `avanti_1` e `silenzio_1` e falli ascoltare. Se la voce convince, procedi con il resto.
-
-## Come si usano
-
-Ogni scena è divisa in parti: `_1` dice l'essenziale, le altre aggiungono dettagli. Se la persona resta le sente tutte, se scorre si salta al resto con una frase di passaggio. Per questo ogni parte deve stare in piedi da sola.
+- Nome uguale all'ID, per esempio `ciao_1.wav`. Non cambiare gli ID: il sito li usa per scegliere l'audio.
+- WAV mono, 48 kHz. Va bene anche MP3 mono da 160 kbps.
+- Niente musica, effetti o riverbero.
+- Silenzio quasi nullo all'inizio, 0,2 secondi alla fine. Volume uniforme.
+- Le frasi delle sezioni 8-15 si sentono spesso: devono essere le più leggere e naturali di tutte.
+- La durata è una stima. Se suona meglio più corta, meglio così.
 
 
 ## 1. Ciao
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `ciao_1` | 4 s | caldo, sorriso nella voce, come quando apri la porta a qualcuno | Ehi, ciao! [pausa breve] Sono Mario. [pausa] Benvenuto nel mio ufficio. |
-| `ciao_2` | 14 s | rilassato, curioso | Faccio il full stack developer. [pausa breve] Tradotto: mi piace seguire un prodotto *dall'inizio* alla fine. [pausa] L'app che hai in mano, il backend che riceve i dati, e il cloud che tiene tutto acceso. |
-| `ciao_3` | 14 s | più personale, ritmo lento | Ho studiato al Politecnico di Torino. Prima ingegneria informatica, poi la magistrale, tra intelligenza artificiale e analisi dei dati. [pausa] E buona parte di quello che vedrai oggi... [pausa breve] è nata proprio lì. |
-| `ciao_4` | 2 s | invito leggero | Dai, scorri. [pausa breve] Facciamo due passi. |
+| `ciao_1` | 2 s | sorpreso e contento, come se la persona fosse appena entrata | Ehi, ciao! Vieni, entra. Io sono Mario. |
+| `ciao_2` | 14 s | chiacchiera, senza fretta | Di mestiere faccio il full stack developer. Che detta così non vuol dire niente, lo so. [pausa breve] Diciamo che se c'è un'app da fare, io la seguo tutta: quello che vedi sullo schermo, e quello che ci sta dietro. |
+| `ciao_3` | 10 s | più raccolto, un ricordo | Ho studiato qui a Torino, al Politecnico. Informatica prima, poi intelligenza artificiale e dati. E tante delle cose che ti faccio vedere sono nate proprio tra quei corridoi. |
+| `ciao_4` | 3 s | si muove, invito | Dai, facciamo un giro. Tu scorri, io cammino. |
 
 ## 2. BitPolito
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `bitpolito_1` | 7 s | entusiasta, ricordo piacevole | Ecco, da qui è partito un po' tutto. [pausa breve] BitPolito: il team studentesco del Politecnico dedicato a Bitcoin. |
-| `bitpolito_2` | 9 s | concreto | Ci sono stato due anni, come full stack developer. [pausa breve] Un po' di frontend, un po' di backend... [sorriso] insomma, quello che serviva. |
-| `bitpolito_3` | 6 s | complice | Se vuoi vedere cosa fa il team, vieni di qua. [pausa breve] C'è uno schermo. |
-| `team_1` | 4 s | indica lo schermo, chiaro | Allora. [pausa breve] Lezioni, eventi e codice aperto. Tutto intorno a Bitcoin. |
-| `team_2` | 10 s | racconta, orgoglio leggero | La cosa bella è che non ci sono solo informatici. [pausa] Arrivano da facoltà *molto* diverse, e gli ex membri sono più di centoquaranta. |
-| `team_3` | 6 s | semplice | C'è anche un ciclo di incontri, BitGeneration, per chi parte da zero. [pausa breve] Zero davvero, eh. |
+| `bitpolito_1` | 5 s | affezionato | Ecco, io ho cominciato qui. BitPolito, il team del Politecnico che si occupa di Bitcoin. |
+| `bitpolito_2` | 9 s | ride un po' di sé | Ci sono rimasto due anni, a scrivere codice. Un giorno il sito, il giorno dopo il server... quello che c'era da fare, si faceva. |
+| `bitpolito_3` | 4 s | complice | Vieni di qua, che ti mostro cosa fa il team. |
+| `team_1` | 4 s | indica lo schermo | In pratica: lezioni, eventi e progetti open source. Tutto intorno a Bitcoin. |
+| `team_2` | 10 s | stupito ancora adesso | E la cosa bella è che non ci sono solo informatici, anzi! C'è gente da facoltà diversissime. Contando chi è già passato, sono più di centoquaranta persone. |
+| `team_3` | 7 s | rassicurante | Fanno anche degli incontri per chi parte da zero, si chiamano BitGeneration. E quando dico zero, intendo proprio zero. |
 
 ## 3. H-Cube
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `hcube_1` | 11 s | energia, si accende | Questa è H-Cube, [pausa breve] uno spin-off del Politecnico. [pausa] Prendi una maglia sportiva, ci attacchi una patch in tessuto... [pausa] e la maglia diventa un *sensore*. |
-| `hcube_2` | 8 s | tecnico ma semplice | Misura battito, respiro e temperatura, mentre ti alleni. [pausa breve] E la patch si stacca: la sposti da un capo all'altro. |
-| `hcube_3` | 8 s | sicuro, senza vantarsi | Io seguo tutto il software. L'app, il backend, la dashboard. [pausa] Da un capo all'altro. [sorriso] In tutti i sensi. |
-| `app_1` | 7 s | mostra lo schermo | Questa è l'app dell'atleta. [pausa breve] Si collega alla patch, e vedi i tuoi dati *mentre* ti alleni. |
-| `app_2` | 8 s | concreto | È fatta in Flutter, quindi gira sia su iPhone sia su Android. [pausa breve] Con la patch parla via Bluetooth. |
-| `app_3` | 6 s | svela un dettaglio, divertito | E la parte che preferisco? [pausa] La patch si aggiorna dal telefono. [pausa breve] Niente cavi. |
-| `dash_1` | 7 s | passa all'altro lato | E questo, invece, è quello che vede il coach. [pausa] *Tutta* la squadra, in tempo reale. |
-| `dash_2` | 8 s | segue il percorso con la mano, ritmo a tappe | Il giro è questo: [pausa breve] dalla patch al telefono, [pausa breve] dal telefono al cloud, [pausa breve] e dal cloud a questo schermo. |
-| `dash_3` | 5 s | onesto, leggero | I numeri che vedi qui sono finti, [sorriso] tranquillo. Nessun atleta è stato spiato. |
+| `hcube_1` | 11 s | si accende, è la cosa di cui va più fiero | Oh, questa è bella. H-Cube, uno spin-off del Politecnico. Prendi una maglia normale, da allenamento, ci attacchi una patch di tessuto... e la maglia comincia a sentirti il cuore. |
+| `hcube_2` | 6 s | spiega a un amico | Battito, respiro, temperatura. Tutto mentre corri. E se cambi maglia, stacchi la patch e la metti su quell'altra. |
+| `hcube_3` | 5 s | sicuro, semplice | Io mi occupo del software. Tutto quanto: l'app, il cloud, la dashboard per gli allenatori. |
+| `app_1` | 6 s | mostra lo schermo | Questa è l'app di chi si allena. La colleghi alla patch, e ti vedi il cuore in diretta. |
+| `app_2` | 6 s | concreto | Gira su iPhone e su Android, il codice è lo stesso. E con la patch parla via Bluetooth. |
+| `app_3` | 7 s | svela un trucco | La parte che mi piace di più, però, è un'altra: la patch si aggiorna dal telefono. Senza nemmeno un cavo. |
+| `dash_1` | 6 s | cambia prospettiva | E questo è l'altro lato: quello che vede l'allenatore. Tutta la squadra insieme, in tempo reale. |
+| `dash_2` | 6 s | segue il percorso con la mano | Il dato parte dalla patch, passa dal telefono, arriva sul cloud... e un attimo dopo è qui. |
+| `dash_3` | 4 s | scherza | I numeri che vedi sono inventati, eh. Non sto spiando nessuno. |
 
 ## 4. Progetti
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `progetti_1` | 5 s | invitante, un filo di mistero | Qui dietro ci sono i miei progetti. [pausa breve] Tre progetti, tre stanze. |
-| `progetti_2` | 6 s | pratico | Scorri di lato, e ti accompagno dentro. [pausa] Oppure scegline uno, e andiamo dritti lì. |
-| `cluedo_1` | 6 s | teatrale, voce più bassa | Stanza uno. [pausa] CluedoLive. [pausa breve] È un Cluedo... ma si gioca *dal vivo*. |
-| `cluedo_2` | 10 s | complice, quasi sussurrato, poi allegro sul finale | Ricevi un bersaglio, un'arma e un luogo. [pausa] Per esempio: [pausa breve] il tuo amico, una banana, [pausa breve] in terrazza. [sorriso] Il resto succede nella vita vera. |
-| `cluedo_3` | 10 s | spiega con gusto | I giocatori sono in cerchio, e ognuno insegue il successivo. [pausa breve] Quindi tu hai un bersaglio... [pausa] ma sei anche il bersaglio di *qualcuno*. |
-| `rust_1` | 7 s | diretto, energico | Stanza due. [pausa breve] Qui si condivide lo schermo. [pausa breve] È un progetto di gruppo del Politecnico, scritto in Rust. |
-| `rust_2` | 8 s | ritmo a tappe | Funziona così: [pausa breve] catturi lo schermo, [pausa breve] comprimi ogni immagine, [pausa breve] e la mandi in rete a tutti quelli che guardano. |
-| `rust_3` | 11 s | dimostrativo | E mentre trasmetti puoi disegnarci sopra. [pausa breve] Linee, cerchi, testo. Chi guarda li vede in diretta. [pausa] Il codice è aperto: se tocchi lo schermo, ci arrivi. |
-| `sito_1` | 7 s | divertito, rompe la quarta parete | E questa... [pausa] beh, è la stanza più strana. [pausa breve] Perché il progetto è *questo sito*. |
-| `sito_2` | 6 s | giocoso | Guarda lo schermo: è la pianta dell'ufficio. [pausa breve] Vedi il puntino? [pausa] Quello siamo noi. |
-| `sito_3` | 10 s | sincero, un po' orgoglioso | Non è un video. [pausa breve] È tutto disegnato adesso, nel tuo browser. [pausa] L'ufficio l'ho costruito in Blender, e la scena gira con Three.js. |
+| `progetti_1` | 5 s | un filo di mistero | Qui dietro ci sono tre stanze. In ognuna c'è una cosa che ho fatto. |
+| `progetti_2` | 4 s | pratico, leggero | Scorri di lato ed entriamo. Oppure scegli tu da quale cominciare. |
+| `cluedo_1` | 5 s | abbassa la voce, da cospiratore | Allora, questo è CluedoLive. Hai presente il Cluedo? Ecco. Ma dal vivo, tra amici. |
+| `cluedo_2` | 10 s | racconta una scena, si diverte sempre di più | L'app ti dà un bersaglio, un'arma e un posto. Tipo: il tuo coinquilino, con una banana, in terrazza. Poi, come ce lo porti in terrazza... sono affari tuoi. |
+| `cluedo_3` | 4 s | la rivelazione | E mentre tu insegui qualcuno, c'è qualcun altro che sta inseguendo te. |
+| `rust_1` | 6 s | diretto | Qui invece si condivide lo schermo. È un progetto di gruppo, fatto al Politecnico, tutto in Rust. |
+| `rust_2` | 8 s | ritmo svelto ma chiaro | Prende quello che hai sullo schermo, lo comprime, e lo manda a chi sta guardando. Di continuo, finché non lo fermi. |
+| `rust_3` | 9 s | dimostrativo | E intanto ci puoi disegnare sopra: una linea, un cerchio, due parole. Gli altri lo vedono subito. Il codice è pubblico, se vuoi curiosare. |
+| `sito_1` | 6 s | divertito, rompe la quarta parete | E questa è la stanza più strana, perché il progetto... è quello che stai guardando. |
+| `sito_2` | 5 s | giocoso | Vedi la pianta sullo schermo? E il puntino che si muove? Ecco, siamo noi. |
+| `sito_3` | 7 s | sincero, soddisfatto | Non è un video, ti giuro. L'ufficio l'ho costruito in Blender, e il tuo browser lo sta disegnando adesso. |
 
 ## 5. Newesis
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `newesis_1` | 7 s | più professionale, sempre caldo | Qui si parla di cloud. [pausa breve] Newesis progetta e gestisce infrastrutture, e porta il DevOps dentro le aziende. |
-| `newesis_2` | 9 s | concreto | Dalle macchine virtuali fino a Kubernetes. [pausa] E l'infrastruttura è scritta come *codice*: si rivede, si prova, e si rilascia in automatico. |
-| `cluster_1` | 8 s | indica lo schermo, soddisfatto | Questa è la parte che dà più soddisfazione. [pausa] Salvi il codice... [pausa breve] e il resto parte da solo. |
-| `cluster_2` | 8 s | ritmo a tappe | Il codice sta su Git. Argo CD controlla che il cluster sia *identico*. [pausa breve] E se qualcosa non torna, lo riallinea. |
-| `cluster_3` | 6 s | leggero | E se un'applicazione cade? [pausa] Ne parte un'altra. [sorriso] Possibilmente prima che se ne accorga qualcuno. |
+| `newesis_1` | 8 s | adulto ma rilassato | E qui si parla di cloud. Newesis costruisce e gestisce l'infrastruttura delle aziende, quella che nessuno vede... finché non si rompe. |
+| `newesis_2` | 6 s | concreto | Macchine virtuali, Kubernetes, tutto quello che serve. E niente si fa a mano: anche l'infrastruttura è codice. |
+| `cluster_1` | 5 s | soddisfatto | Guarda che bello. Tu salvi il codice, e il resto va avanti da solo. |
+| `cluster_2` | 8 s | spiega semplice | C'è un programma, Argo CD, che controlla di continuo: quello che gira è uguale a quello che c'è scritto? Se no, lo sistema. |
+| `cluster_3` | 8 s | leggero | E se un pezzo cade, ne parte subito un altro. Di solito nessuno se ne accorge, che è un po' lo scopo. |
 
 ## 6. Contatti
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `contatti_1` | 5 s | caldo, rallenta | Ed eccoci qui. [pausa] Il giro finisce, [pausa breve] ma il divano è libero. |
-| `contatti_2` | 9 s | sincero, guarda negli occhi | Se hai un'idea, o qualcosa da costruire... [pausa breve] raccontamela. [pausa] Mi trovi su LinkedIn, ed è il modo più rapido. |
-| `contatti_3` | 3 s | saluto, sorriso pieno | Grazie della visita. [pausa breve] Davvero. [pausa] Ci sentiamo! |
+| `contatti_1` | 4 s | rallenta, caldo | E siamo arrivati. Il giro finisce qui, ma il divano è libero. |
+| `contatti_2` | 7 s | sincero, guarda negli occhi | Se hai in testa qualcosa da costruire, raccontamelo. Anche se è solo un'idea a metà. Mi trovi su LinkedIn. |
+| `contatti_3` | 2 s | saluto vero, sorriso | Intanto grazie della visita, davvero. Alla prossima! |
 
 ## 7. Nuvolette (quando si apre una scheda)
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `n_cosafaccio` | 6 s | sciolto | App, web, backend e cloud. [pausa breve] Mi piace vedere tutto il percorso, non solo un pezzo. |
-| `n_politecnico` | 6 s | affettuoso | Il Politecnico, sì. [pausa breve] BitPolito, H-Cube, il progetto in Rust... [pausa breve] vengono tutti da lì. |
-| `n_ruolo` | 3 s | semplice | Due anni nel team, tra frontend e backend. |
-| `n_stack_bitpolito` | 4 s | elenco veloce ma chiaro | React davanti, Django e Python dietro, MongoDB per i dati. |
-| `n_bitgeneration` | 6 s | accogliente | Sono incontri per spiegare Bitcoin a chi non ne sa niente. [pausa breve] Si parte da zero. |
-| `n_alumni` | 6 s | orgoglio leggero | Più di centoquaranta ex membri, e una cinquantina di persone attive. [pausa breve] Forse sessanta. |
-| `n_leadfullstack` | 5 s | sicuro | App in Flutter, backend su AWS, dashboard in React. [pausa breve] Mi tengo occupato. |
-| `n_patch` | 5 s | chiaro | Battito, variabilità cardiaca, respiro e temperatura. [pausa breve] Tutto da un pezzo di tessuto. |
-| `n_bluetooth` | 5 s | chiaro | L'app trova la patch, si collega, e riceve il segnale in diretta. |
-| `n_firmware` | 5 s | svelto | L'app scarica l'aggiornamento e lo passa alla patch, via Bluetooth. [pausa breve] Fatto. |
-| `n_temporeale` | 3 s | ritmo a tappe | Patch, app, cloud, coach. [pausa breve] In quest'ordine. |
-| `n_react` | 4 s | svelto | Interfaccia in React e TypeScript. I servizi stanno su AWS. |
-| `n_comesigioca` | 6 s | invitante | Crei un gruppo, mandi il codice agli amici, e si parte. [pausa breve] Bastano tre giocatori. |
-| `n_catena` | 4 s | misterioso | Ognuno insegue il successivo. [pausa] Nessuno resta senza bersaglio. |
-| `n_stack_cluedo` | 4 s | elenco veloce ma chiaro | SvelteKit, Supabase e un piccolo servizio in Python. Tutto dentro Docker. |
-| `n_streaming` | 4 s | chiaro | Ogni immagine viene catturata, compressa, e spedita a chi guarda. |
-| `n_annotazioni` | 4 s | dimostrativo | Disegni sullo schermo, e gli altri lo vedono subito. |
-| `n_stack_rust` | 5 s | elenco veloce ma chiaro | Tutto in Rust. [pausa breve] E se vuoi registrare, salva anche su file. |
-| `n_luce` | 8 s | appassionato | La luce che rimbalza sui muri è calcolata prima, in Blender. [pausa breve] Sole, ombre e riflessi, invece, sono dal vivo. |
-| `n_stack_sito` | 6 s | svelto | Three.js per la scena, Blender per costruirla. [pausa breve] E un bel po' di pazienza. |
-| `n_cosafa` | 4 s | professionale | Servizi gestiti per le aziende, dalle macchine virtuali a Kubernetes. |
-| `n_automazione` | 4 s | convinto | Niente modifiche a mano. [pausa breve] Si scrive, si rivede, si rilascia. |
-| `n_gitops` | 6 s | chiaro | Git è l'unica fonte. [pausa breve] Quello che c'è scritto lì, è quello che gira. |
-| `n_kubernetes` | 5 s | leggero | Ogni applicazione ha delle copie. [pausa breve] Se una cade, ne parte un'altra. |
+| `n_cosafaccio` | 4 s | sciolto | App, siti, server, cloud. Mi annoio a farne uno solo. |
+| `n_politecnico` | 5 s | affettuoso | Eh, il Politecnico. Un bel po' di anni, però guarda cosa ne è uscito. |
+| `n_ruolo` | 5 s | semplice | Due anni nel team, a fare un po' di tutto, dalla grafica al server. |
+| `n_stack_bitpolito` | 5 s | chiaro, senza elencare | React per quello che si vede, Django e MongoDB per quello che non si vede. |
+| `n_bitgeneration` | 3 s | accogliente | Sono incontri aperti, per capire Bitcoin partendo da zero. |
+| `n_alumni` | 3 s | colpito | Più di centoquaranta persone passate dal team. Mica poche. |
+| `n_leadfullstack` | 4 s | sicuro, ironico | L'app, il cloud, la dashboard. Diciamo che non mi annoio. |
+| `n_patch` | 4 s | ancora stupito | È un pezzetto di tessuto, e ti legge battito, respiro e temperatura. |
+| `n_bluetooth` | 4 s | chiaro | Accendi la patch, l'app la trova, e i dati cominciano ad arrivare. |
+| `n_firmware` | 4 s | svelto | L'app scarica l'aggiornamento e glielo passa via Bluetooth. Tutto qui. |
+| `n_temporeale` | 2 s | chiaro | Dalla maglia allo schermo dell'allenatore, in diretta. |
+| `n_react` | 4 s | svelto | È fatta in React, e i dati passano da AWS. |
+| `n_comesigioca` | 5 s | invitante | Fai un gruppo, mandi il codice agli amici, e via. Basta essere in tre. |
+| `n_catena` | 5 s | misterioso | È un cerchio. Ognuno insegue quello dopo, e nessuno sa chi ha alle spalle. |
+| `n_stack_cluedo` | 3 s | svelto | SvelteKit davanti, Supabase dietro, e un pizzico di Python. |
+| `n_streaming` | 5 s | chiaro | Ogni immagine viene compressa e spedita. Se funziona bene, non te ne accorgi. |
+| `n_annotazioni` | 4 s | dimostrativo | Tu disegni sul tuo schermo, e loro lo vedono sul loro. |
+| `n_stack_rust` | 4 s | sincero | Tutto in Rust. All'inizio ti fa penare, poi non torni più indietro. |
+| `n_luce` | 6 s | appassionato | Il sole e le ombre sono calcolati adesso. La luce morbida sui muri, invece, l'ho preparata prima. |
+| `n_stack_sito` | 2 s | ironico | Three.js, Blender, e parecchia pazienza. |
+| `n_cosafa` | 5 s | chiaro | Si occupa dei server e delle piattaforme, così le aziende pensano al resto. |
+| `n_automazione` | 5 s | convinto | Se una cosa la fai a mano due volte, la seconda era già di troppo. |
+| `n_gitops` | 4 s | chiaro | Quello che c'è scritto su Git è quello che gira. Punto. |
+| `n_kubernetes` | 6 s | leggero | Tiene in piedi più copie della stessa applicazione. Ne cade una? Pazienza, ci sono le altre. |
 
 ## 8. Si va avanti prima della fine (scroll in basso)
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `avanti_1` | 2 s | sciolto, cambia discorso | Comunque... andiamo avanti. |
-| `avanti_2` | 3 s | allegro | Ok, ok, ho capito! [pausa breve] Prossima tappa. |
-| `avanti_3` | 4 s | tranquillo | Va bene, il resto te lo racconto un'altra volta. |
-| `avanti_4` | 3 s | complice | Andiamo, dai. [pausa breve] C'è altro da vedere. |
-| `avanti_5` | 2 s | veloce, mentre cammina | Vieni, vieni, di qua. |
-| `avanti_6` | 3 s | sorridente | Hai fretta, eh? [pausa breve] Tranquillo, ci sta. |
-| `avanti_7` | 3 s | si interrompe da solo | E niente, dicevo... [pausa breve] no, vabbè, andiamo. |
+| `avanti_1` | 2 s | si interrompe e cambia discorso | Vabbè, comunque... andiamo avanti. |
+| `avanti_2` | 2 s | allegro, colto sul fatto | Ok, ok, ho capito, mi dilungo. |
+| `avanti_3` | 2 s | leggero | Questa te la finisco un'altra volta. |
+| `avanti_4` | 2 s | complice | Andiamo, che c'è di meglio. |
+| `avanti_5` | 1 s | veloce, mentre cammina | Vieni, vieni. |
+| `avanti_6` | 2 s | sorride | Andiamo di fretta, eh? Ci sta. |
+| `avanti_7` | 3 s | perde il filo | E niente, stavo dicendo che... no, dai, andiamo. |
 | `avanti_8` | 1 s | rapidissimo | Avanti! |
+| `avanti_9` | 1 s | tranquillo | Va bene, passiamo oltre. |
+| `avanti_10` | 1 s | mentre cammina | Ti seguo. |
+| `avanti_11` | 2 s | scherza | Eh, stavo arrivando al bello! Va be'. |
+| `avanti_12` | 1 s | deciso | Ok, prossima. |
 
 ## 9. Di lato, tra una stanza e l'altra
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
 | `lato_1` | 2 s | invito | Vieni, ti faccio vedere una cosa. |
-| `lato_2` | 2 s | mentre cammina | Entra, entra. È qui. |
-| `lato_3` | 2 s | curioso | Questa ti piace, secondo me. |
-| `lato_4` | 1 s | sciolto | Passiamo di qua. |
-| `lato_5` | 1 s | rapido | Prossima stanza. |
+| `lato_2` | 1 s | mentre cammina | Di qua, di qua. |
+| `lato_3` | 2 s | complice | Questa secondo me ti piace. |
+| `lato_4` | 1 s | sciolto | Ok, passiamo di là. |
+| `lato_5` | 1 s | curioso | Vediamo cosa c'è qui. |
+| `lato_6` | 1 s | premuroso | Occhio alla sedia. |
+| `lato_7` | 1 s | rapido | Entriamo. |
 
 ## 10. Si torna indietro
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `indietro_1` | 2 s | disponibile | Torniamo un attimo indietro? [pausa breve] Volentieri. |
-| `indietro_2` | 2 s | sorridente | Ah, questa ti era piaciuta. |
-| `indietro_3` | 1 s | sciolto | Ok, rieccoci. |
-| `indietro_4` | 4 s | leggero | Qui ci siamo già stati... [pausa breve] ma guarda pure. |
+| `indietro_1` | 1 s | disponibile | Torniamo indietro? Volentieri. |
+| `indietro_2` | 2 s | sorride | Ah, questa ti era piaciuta. |
+| `indietro_3` | 1 s | sciolto | Rieccoci qua. |
+| `indietro_4` | 3 s | leggero | Qui ci siamo già stati, ma guarda pure. |
+| `indietro_5` | 2 s | sovrappensiero | Aspetta, sì, torniamo un secondo. |
 
 ## 11. Salto lontano dal menu
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `salto_1` | 2 s | divertito | Oh, scorciatoia! [pausa breve] Andiamo. |
-| `salto_2` | 2 s | svelto | Dritti al punto. Mi piace. |
+| `salto_1` | 1 s | divertito | Ah, la scorciatoia! Andiamo. |
+| `salto_2` | 2 s | svelto | Dritti al punto, mi piace. |
+| `salto_3` | 1 s | mentre accelera il passo | Ok, tagliamo di qua. |
 
 ## 12. Tocco sull'avatar: silenzio
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
 | `silenzio_1` | 2 s | gentile, voce più bassa | Ok, ti lascio guardare con calma. |
-| `silenzio_2` | 4 s | sorridente | Va bene, sto zitto. [pausa breve] Se ti servo, sono qui. |
-| `silenzio_3` | 1 s | complice, quasi sussurrato | Ricevuto. [pausa breve] Silenzio. |
-| `silenzio_4` | 2 s | tranquillo | Certo, fai pure con calma. |
+| `silenzio_2` | 3 s | sorride | Va bene, sto zitto. Se ti servo, sono qui. |
+| `silenzio_3` | 1 s | quasi sussurrato | Ricevuto. Muto. |
+| `silenzio_4` | 1 s | tranquillo | Certo, guarda pure. |
+| `silenzio_5` | 3 s | autoironico | Eh, quando parto non mi fermo più. Scusa! |
 
 ## 13. Tocco sull'avatar: riprende a parlare
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `riprendi_1` | 2 s | contento | Eccomi! [pausa breve] Dove eravamo? |
+| `riprendi_1` | 1 s | contento | Eccomi! Dove eravamo? |
 | `riprendi_2` | 1 s | sciolto | Ok, riprendo. |
-| `riprendi_3` | 1 s | divertito | Ah, ti mancavo? |
-| `riprendi_4` | 2 s | caldo | Volentieri. [pausa breve] Allora... |
+| `riprendi_3` | 1 s | divertito | Ah, ti mancavo. |
+| `riprendi_4` | 1 s | riprende il filo | Allora, dicevo. |
 
 ## 14. Schermi
 
@@ -227,26 +237,17 @@ Ogni scena è divisa in parti: `_1` dice l'essenziale, le altre aggiungono detta
 |---|---|---|---|
 | `schermo_1` | 1 s | invito | Guarda, avviciniamoci. |
 | `schermo_2` | 2 s | sciolto | Ecco, da qui si vede meglio. |
-| `schermo_3` | 3 s | pratico | Se tocchi ancora, ti porto sul sito. |
-| `schermo_4` | 1 s | tranquillo | Torniamo pure indietro. |
-| `link_1` | 3 s | allegro | Si va! [pausa breve] Io ti aspetto qui. |
-| `link_2` | 2 s | sciolto | Ti apro la pagina. A dopo! |
-| `link_3` | 1 s | caldo, al ritorno sulla scheda | Bentornato! [pausa breve] Continuiamo? |
+| `schermo_3` | 3 s | pratico | Se tocchi ancora, si apre la pagina vera. |
+| `link_1` | 2 s | allegro | Vai pure, io ti aspetto qui. |
+| `link_2` | 2 s | sciolto | Te la apro. A dopo! |
+| `link_3` | 1 s | contento, la persona è appena tornata | Oh, rieccoti! Continuiamo? |
 
 ## 15. L'utente è fermo da un po'
 
 | ID | Durata | Come dirlo | Testo |
 |---|---|---|---|
-| `attesa_1` | 2 s | tranquillo, senza fretta | Fai con calma, eh. |
-| `attesa_2` | 3 s | suggerimento leggero | Se vuoi saperne di più, tocca una nuvoletta. |
-| `attesa_3` | 3 s | suggerimento leggero | Quando vuoi, scorri. [pausa breve] Io sono pronto. |
-| `attesa_4` | 3 s | scherzoso, a mezza voce | [respiro] Bella la luce, a quest'ora. |
-
-## 16. Suoni brevi (per tenere vivo l'avatar)
-
-| ID | Durata | Come dirlo | Testo |
-|---|---|---|---|
-| `suono_1` | 1 s | assenso | Mh-mh. |
-| `suono_2` | 1 s | piccola risata, solo aria dal naso | [risata breve] |
-| `suono_3` | 1 s | sta per parlare | [respiro] Allora... |
-| `suono_4` | 1 s | sorpresa leggera | Oh! |
+| `attesa_1` | 2 s | senza fretta | Fai con calma, eh. Non scappo. |
+| `attesa_2` | 2 s | suggerimento leggero | Le nuvolette si aprono, se le tocchi. |
+| `attesa_3` | 2 s | suggerimento leggero | Quando vuoi andare avanti, scorri. |
+| `attesa_4` | 2 s | tra sé, a mezza voce | Bella, la luce, a quest'ora. |
+| `attesa_5` | 1 s | tra sé, a mezza voce | Dovrei annaffiare quelle piante. |

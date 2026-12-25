@@ -43,16 +43,16 @@ function strands (pts, n, k, color, width, tip, px, mor, ms = 0) {
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(T, 3)); g.setAttribute('aS', new THREE.BufferAttribute(A, 3)); g.setIndex(new THREE.BufferAttribute(I, 1))
-  if (mor) for (let t = 0; t < 3; t++) { const D = new Int8Array(N * 3); for (let i = 0; i < n; i++) for (let j = 0; j < k * 2; j++) for (let d = 0; d < 3; d++) D[(i * k * 2 + j) * 3 + d] = mor[(i * 3 + t) * 3 + d]; g.setAttribute('aM' + t, new THREE.BufferAttribute(D, 3, true)) }
-  const uM = { value: new THREE.Vector3() }
+  if (mor) for (let t = 0; t < 6; t++) { const D = new Int8Array(N * 3); for (let i = 0; i < n; i++) for (let j = 0; j < k * 2; j++) for (let d = 0; d < 3; d++) D[(i * k * 2 + j) * 3 + d] = mor[(i * 6 + t) * 3 + d]; g.setAttribute('aM' + t, new THREE.BufferAttribute(D, 3, true)) }
+  const uM = { value: new THREE.Vector3() }, uN = { value: new THREE.Vector3() }
   const m = new THREE.MeshPhysicalMaterial({ color, roughness: .55, side: THREE.DoubleSide, envMapIntensity: .95, alphaToCoverage: !mor })
   m.onBeforeCompile = s => {
-    s.uniforms.uW = { value: width }; s.uniforms.uTip = { value: tip }; s.uniforms.uM = uM; s.uniforms.uSw = SW; s.uniforms.uPx = PX; if (mor) s.defines = { ...s.defines, MOR: 1 }
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aS; uniform vec3 uM,uSw; uniform float uW,uTip,uPx;\n#ifdef MOR\nattribute vec3 aM0,aM1,aM2;\n#endif\n varying vec3 vT; varying vec3 vS; varying float vE;')
+    s.uniforms.uW = { value: width }; s.uniforms.uTip = { value: tip }; s.uniforms.uM = uM; s.uniforms.uN = uN; s.uniforms.uSw = SW; s.uniforms.uPx = PX; if (mor) s.defines = { ...s.defines, MOR: 1 }
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aS; uniform vec3 uM,uN,uSw; uniform float uW,uTip,uPx;\n#ifdef MOR\nattribute vec3 aM0,aM1,aM2,aM3,aM4,aM5;\n#endif\n varying vec3 vT; varying vec3 vS; varying float vE;')
       .replace('#include <beginnormal_vertex>', 'vec3 lc=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position; vec3 tg=normalize(normal+vec3(1e-6)); vec3 objectNormal=normalize(normalize(position-vec3(0.,.075,.0))+normalize(lc)*.35);')
       .replace('#include <begin_vertex>', `vec3 sd=normalize(cross(tg,normalize(lc))); float ws=max(uW,length(lc)*max(${px},uPx*${mor ? '.22' : '.46'}))*mix(1.,uTip,aS.y*aS.y); vec3 transformed=position+sd*aS.x*ws+uSw*aS.y*aS.y*(.6+.8*aS.z)*${px === '.00016' ? '1.' : '0.'};
 #ifdef MOR
- transformed+=(aM0*uM.x+aM1*uM.y+aM2*uM.z)*${ms.toFixed(6)};
+ transformed+=(aM0*uM.x+aM1*uM.y+aM2*uM.z+aM3*uN.x+aM4*uN.y+aM5*uN.z)*${ms.toFixed(6)};
 #endif
  vT=normalize((modelViewMatrix*vec4(tg,0.)).xyz); vS=aS; vE=aS.x;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vT; varying vec3 vS; varying float vE;')
@@ -65,7 +65,7 @@ function strands (pts, n, k, color, width, tip, px, mor, ms = 0) {
         reflectedLight.directSpecular += directLight.color*nl*(vec3(.035,.031,.028)*s1*mix(1.,.12,fd)+mix(material.diffuseColor,vec3(dot(material.diffuseColor,vec3(.33))),.45)*mix(1.1,.5,fd)*s2);`).replace('reflectedLight.directSpecular += irradiance * BRDF_GGX_Multiscatter', '// ').replace('reflectedLight.directSpecular += irradiance * BRDF_GGX', '// '))
   }
   m.customProgramCacheKey = () => 'st' + px + !!mor + ms
-  const o = new THREE.Mesh(g, m); o.userData.uM = uM; o.receiveShadow = true; o.frustumCulled = false; return o
+  const o = new THREE.Mesh(g, m); o.userData.uM = uM; o.userData.uN = uN; o.receiveShadow = true; o.frustumCulled = false; return o
 }
 
 export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
@@ -74,7 +74,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
     skin: skin(tx, hi.mouth),
     shirt: new THREE.MeshPhysicalMaterial({ map: tx.col, normalMap: tx.bn, normalScale: new THREE.Vector2(1.15, 1.15), roughness: .9, sheen: .3, sheenRoughness: .6, sheenColor: new THREE.Color('#dfeaff'), side: THREE.DoubleSide, envMapIntensity: .9 }),
     body: new THREE.MeshPhysicalMaterial({ map: tx.col, normalMap: tx.bn, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .9, envMapIntensity: 1 }),
-    teeth: new THREE.MeshPhysicalMaterial({ color: '#8f8375', roughness: .34, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: .12 }),
+    teeth: new THREE.MeshPhysicalMaterial({ color: '#a89c8d', roughness: .34, clearcoat: .6, clearcoatRoughness: .15, envMapIntensity: .12 }),
     eyes: new THREE.MeshPhysicalMaterial({ map: tx.eye, color: '#ddd3cc', roughness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .8, alphaTest: .5 }),
     lashes: new THREE.MeshStandardMaterial({ map: tx.lash, color: '#1a100c', transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .8 }),
   }
@@ -102,7 +102,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
   const [n, k] = hi.hair, [n2, k2] = hi.beard, tot = (n * k + n2 * k2) * 3, raw = new Uint16Array(hairBuf, 0, tot), mo = new Int8Array(hairBuf, tot * 2), P = new Float32Array(raw.length)
   for (let i = 0; i < raw.length; i++) P[i] = hi.lo[i % 3] + raw[i] / 65535 * (hi.hi[i % 3] - hi.lo[i % 3])
   const a = n * k * 3, hair = strands(lite ? P.subarray(0, a) : smooth(P, n, k), lite ? n >> 1 : n, lite ? k : k * 2 - 1, '#130d0a', lite ? .0004 : .00019, .22, '.00016'), nb = (n2 - hi.brows)
-  const beard = strands(P.subarray(a, a + nb * k2 * 3), nb, k2, '#2b1c13', .00005, .4, '.00007', mo, hi.ms), brows = strands(P.subarray(a + nb * k2 * 3), hi.brows, k2, '#120a07', .00008, .3, '.00009', mo.subarray(nb * 9), hi.ms)
+  const beard = strands(P.subarray(a, a + nb * k2 * 3), nb, k2, '#2b1c13', .00005, .4, '.00007', mo, hi.ms), brows = strands(P.subarray(a + nb * k2 * 3), hi.brows, k2, '#120a07', .00008, .3, '.00009', mo.subarray(nb * 18), hi.ms)
   const hg = new THREE.Group(); hg.position.fromArray(hi.offset); hg.scale.setScalar(hi.scale); hg.add(hair, beard, brows); bone.head.add(hg)
   const sp = mesh.skin.geometry.attributes.position, aH = new Float32Array(sp.count), hb = bone.head.getWorldPosition(new THREE.Vector3()).add(hg.position)
   for (let i = 0; i < sp.count; i++) {
@@ -113,6 +113,22 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
   mesh.skin.geometry.setAttribute('aH', new THREE.BufferAttribute(aH, 1))
   const cap = new THREE.Mesh(new THREE.SphereGeometry(.098, 20, 14), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); cap.position.set(0, .1, -.022); cap.castShadow = true; hg.add(cap)
 
+  // denti: l'arcata inferiore scende con la mandibola, il fondo resta in ombra
+  { const g = mesh.teeth.geometry, P = g.attributes.position, I = g.index.array, key = new Map(), par = [], id = [], f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x }
+    for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; if (!key.has(k)) { key.set(k, key.size); par.push(par.length) } id.push(key.get(k)) }
+    for (let i = 0; i < I.length; i += 3) { par[f(id[I[i]])] = f(id[I[i + 1]]); par[f(id[I[i + 1]])] = f(id[I[i + 2]]) }
+    const C = {}; for (let i = 0; i < P.count; i++) { const o = C[f(id[i])] ||= { n: 0, lo: 9 }; o.n++; o.lo = Math.min(o.lo, P.getY(i) - hi.mouth[1]) }
+    const aL = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const c = C[f(id[i])], y = P.getY(i) - hi.mouth[1], z = P.getZ(i) - hi.mouth[2]; aL[i] = c.n < 100 ? +(c.lo < .0034) : +(y < .005 - (z + .009) * .16); P.setY(i, P.getY(i) - (aL[i] ? .0045 : .0062)) }
+    const J = []; for (let i = 0; i < I.length; i += 3) if (aL[I[i]] === aL[I[i + 1]] && aL[I[i]] === aL[I[i + 2]]) J.push(I[i], I[i + 1], I[i + 2]); g.setIndex(J) // niente pelle tirata tra le due arcate
+    const aG = new Float32Array(P.count); for (let i = 0; i < P.count; i++) aG[i] = +(C[f(id[i])].n > 99); g.setAttribute('aG', new THREE.BufferAttribute(aG, 1))
+    g.setAttribute('aL', new THREE.BufferAttribute(aL, 1)) }
+  const cav = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: '#0d0303', side: THREE.BackSide })); cav.scale.set(.042, .026, .036); cav.position.set(hi.mouth[0], hi.mouth[1] - .003, hi.mouth[2] - .043); root.updateMatrixWorld(true); root.add(cav); bone.head.attach(cav)
+  const JAW = { value: new THREE.Vector2() }
+  mesh.teeth.material.onBeforeCompile = q => {
+    q.uniforms.uJ = JAW; q.uniforms.uMo = { value: new THREE.Vector3(...hi.mouth) }
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float aL,aG; varying float vG; uniform vec2 uJ; uniform vec3 uMo; varying vec3 vD; varying float vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vD=position-uMo; vL=aL; vG=aG; transformed.y-=aL*(uJ.x*.006+uJ.y*.007); transformed.z-=.0015+aL*(.002+uJ.x*.004)+uJ.y*.004;')
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vD; varying float vL,vG;').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=mix(.05,1.,smoothstep(-.034,-.012,vD.z))*mix(1.,.42,vL)*mix(vec3(1.),vec3(.34,.13,.11),vG)*mix(1.,.35,smoothstep(.008,.024,abs(vD.x)));')
+  }
   const mix = new THREE.AnimationMixer(model), act = {}
   for (const c of gltf.animations) { act[c.name] = mix.clipAction(c); act[c.name].play(); act[c.name].setEffectiveWeight(0) }
   act.walk.timeScale = 0; const T = act.walk.getClip().duration
@@ -129,7 +145,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
   }
   let phase = 0, lastD = 0, w = 0, talk = 0, blink = 0, next = 2, lookX = 0, lookY = 0, sx = 0, sy = 0, sn = 0, lastYaw = 0, lastV = 0, time = 0
   const sw = new THREE.Vector3(), sv = new THREE.Vector3()
-  const face = (n, x) => { const mi = ['smile', 'open', 'brow'].indexOf(n); if (mi >= 0) for (const b of [beard, brows]) b.userData.uM.value.setComponent(mi, x)
+  const face = (n, x) => { const mi = ['smile', 'open', 'brow'].indexOf(n); if (mi >= 0) for (const b of [beard, brows]) b.userData.uM.value.setComponent(mi, x); const mj = ['tonda', 'chiusa', 'larga'].indexOf(n); if (mj >= 0) for (const b of [beard, brows]) b.userData.uN.value.setComponent(mj, x)
      for (const m of [mesh.skin, mesh.lashes, mesh.teeth]) { const i = m.morphTargetDictionary?.[n]; if (i !== undefined) m.morphTargetInfluences[i] = x } }
   // piede d'appoggio inchiodato a terra: la gamba si piega di conseguenza
   const feet = ['l', 'r'].map(s => ({ th: bone['thigh_' + s], ca: bone['calf_' + s], ft: bone['foot_' + s], ba: bone['ball_' + s], y0: bone['ball_' + s].getWorldPosition(new THREE.Vector3()).y, lock: null, off: new THREE.Vector3(), last: null }))
@@ -188,7 +204,7 @@ export function buildAvatar (gltf, hairBuf, hi, tx, lite) {
       if (time > next) { blink = 1; next = time + 2.2 + Math.random() * 3.4 } blink = Math.max(0, blink - dt * 6.5); const b = Math.sin(Math.min(1, blink) * Math.PI)
       face('blinkL', b); face('blinkR', b); // espressione viva: il sorriso va e viene, la bocca si muove a frasi con pause
       const wave = Math.sin(time * .43) * .5 + Math.sin(time * .71 + 2) * .5, phrase = THREE.MathUtils.smoothstep(Math.sin(time * .9) + Math.sin(time * .37 + 1) * .6, -.25, .35), syl = Math.max(0, Math.sin(time * 13.1) * .45 + Math.sin(time * 8.3 + 1) * .4 + Math.sin(time * 4.7) * .3)
-      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); face('open', vo ? vo.liv * (.42 + .1 * Math.sin(time * 9)) : talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
+      face('smile', .01 + .03 * wave + .03 * (1 - phrase) + .3 * Math.min(1, hi_ * 1.6)); const LB = vo?.bocca; if (LB) { face('tonda', LB[2]); face('chiusa', LB[3]); face('larga', LB[1]) } JAW.value.set(LB ? LB[0] : 0, LB ? LB[2] : 0); face('open', LB ? LB[0] : talk * phrase * syl * .22); face('brow', .4 * Math.min(1, hi_) * Math.max(0, Math.sin(hi_ * 3)) + .02 + talk * .3 * THREE.MathUtils.smoothstep(Math.sin(time * 1.1) + Math.sin(time * .53), .5, 1.5))
     },
   }
 }

@@ -1,7 +1,8 @@
 :root{--c:#ff5fa2;--pad:clamp(20px,5vw,76px);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html{background:#0d0a10;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-body{overflow-x:hidden;touch-action:pan-y}
+body{overflow-x:hidden;}
+@media(pointer:coarse){body:not(.flat){touch-action:none}#card{touch-action:pan-y;overscroll-behavior:contain}}
 button,a{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -18,7 +19,7 @@ nav{display:flex;gap:4px;pointer-events:auto}
 nav a{color:#fffc;text-decoration:none;padding:7px 12px;border-radius:20px;font-size:14px;transition:.25s}
 nav a:hover{color:#fff;background:#ffffff1f}nav a.on{background:#fff;color:#111}
 
-#cap{position:fixed;z-index:3;left:0;bottom:0;padding:0 var(--pad) clamp(44px,8vh,84px);max-width:calc(min(38vw,560px) + 5vw);display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .4s,transform .5s;pointer-events:none}
+#cap{position:fixed;z-index:3;left:0;bottom:0;padding:0 var(--pad) clamp(44px,8vh,84px);max-width:calc(min(38vw,560px) + 5vw);display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .4s,transform .5s,translate .35s cubic-bezier(.2,.9,.3,1);pointer-events:none}
 #cap.on{opacity:1;transform:none}
 #cap em{font-style:normal;font-size:14px;font-weight:600;margin-bottom:12px;align-self:flex-start;padding:4px 11px;border-radius:12px;background:var(--c);color:#150d14}
 #cap h2{font-size:clamp(34px,4.3vw,62px);line-height:1;letter-spacing:-.025em;font-weight:750;text-shadow:0 2px 34px #0009;text-wrap:balance}

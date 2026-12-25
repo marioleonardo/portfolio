@@ -22,7 +22,7 @@ const svg = (t, c, col) => { const p = document.createElementNS(NS, t); p.setAtt
 const all = []
 const secs = ROWS.map((r, i) => {
   const el = document.createElement('section'); el.id = r.id; el.innerHTML = r.subs.map((s, k) => `<em>${s.tag}</em><h${k ? 3 : 2}>${s.title}</h${k ? 3 : 2}><p>${s.text}</p><ul>${s.bubbles.filter(b => b.go === undefined).map(b => `<li>${b.href ? `<a href="${b.href}">${b.t}</a>` : `<b>${b.t}</b>`}: ${b.more || b.d}</li>`).join('')}</ul>${s.link ? `<p><a href="${s.link}">${s.cta || 'Apri il sito'}</a></p>` : ''}`).join(''); story.append(el)
-  const a = Object.assign(document.createElement('a'), { textContent: r.nav, href: '#' + r.id, ariaLabel: r.nav }); a.onclick = ev => { ev.preventDefault(); zoomTo(null); sub[i] = 0; scrollTo({ top: stopScroll(i), behavior: 'smooth' }) }; nav.append(a)
+  const a = Object.assign(document.createElement('a'), { textContent: r.nav, href: '#' + r.id, ariaLabel: r.nav }); a.onclick = ev => { ev.preventDefault(); zoomTo(null); sub[i] = 0; scrollTo({ top: stopScroll(i), behavior: touch ? 'instant' : 'smooth' }) }; nav.append(a)
   r.subs.forEach((s, k) => {
     s.row = i; s.k = k; s.color ||= r.color; all.push(s)
     s.els = s.bubbles.map(b => {
@@ -39,7 +39,7 @@ const stopScroll = i => secs[i].offsetTop + (i ? innerHeight * .3 : 0)
 const at = () => { let i = 0; while (i < ROWS.length - 1 && scrollY >= stopScroll(i + 1) - innerHeight * .15) i++; return i }
 let voce = null, row = 0, zoom = null, shown = null, moved = 0
 const cur = () => ROWS[row].subs[sub[row]]
-function room (k) { const n = THREE.MathUtils.clamp(k, 0, ROWS[row].subs.length - 1); zoomTo(null); if (n === sub[row]) return; voce?.parti(n > sub[row] ? 'lato' : 'indietro'); sub[row] = n; moved = performance.now(); if (Math.abs(scrollY - stopScroll(row)) > innerHeight * .3) scrollTo({ top: stopScroll(row), behavior: 'smooth' }) }
+function room (k) { const n = THREE.MathUtils.clamp(k, 0, ROWS[row].subs.length - 1); zoomTo(null); if (n === sub[row]) return; voce?.parti(n > sub[row] ? 'lato' : 'indietro'); sub[row] = n; moved = performance.now(); if (Math.abs(scrollY - stopScroll(row)) > innerHeight * .3) scrollTo({ top: stopScroll(row), behavior: touch ? 'instant' : 'smooth' }) }
 $('#prev').onclick = () => room(sub[row] - 1); $('#next').onclick = () => room(sub[row] + 1)
 
 // scheda con i dettagli
@@ -70,8 +70,23 @@ $('#look').onclick = () => zoomTo(cur().tv); $('#back').onclick = () => zoomTo(n
 // di lato: trackpad, dito, frecce
 let ax = 0, coolX = 0, t0 = null
 addEventListener('wheel', e => { const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX; if (Math.abs(dx) <= Math.abs(e.deltaY) * (e.shiftKey ? 0 : 1.2)) { ax = 0; return } e.preventDefault(); if (performance.now() < coolX || dlg.open) return; ax += dx; if (Math.abs(ax) > 50) { room(sub[row] + Math.sign(ax)); ax = 0; coolX = performance.now() + 900 } }, { passive: false })
-addEventListener('touchstart', e => { t0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true })
-addEventListener('touchend', e => { if (!t0 || dlg.open) return; const c = e.changedTouches[0], dx = c.clientX - t0[0], dy = c.clientY - t0[1]; t0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) room(sub[row] - Math.sign(dx)) }, { passive: true })
+// dito: una passata = una tappa (o una stanza), senza inerzia; il testo segue il dito e fa capire che la presa c'e'
+let ts = 0, dir = null, lastStep = 0
+const libero = () => dlg.open || document.body.classList.contains('flat')
+const segui = (x, y) => { const c = $('#cap'); c.style.translate = x || y ? `${x}px ${y}px` : ''; c.style.transitionProperty = x || y ? 'opacity' : '' }
+function tappa (d) { const n = THREE.MathUtils.clamp(row + d, 0, ROWS.length - 1); if (n !== row) scrollTo({ top: stopScroll(n), behavior: 'instant' }) }
+addEventListener('touchstart', e => { t0 = !libero() && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; ts = performance.now(); dir = null }, { passive: true })
+addEventListener('touchmove', e => {
+  if (libero()) return; if (e.cancelable) e.preventDefault(); if (!t0 || e.touches.length > 1) { t0 = null; segui(0, 0); return }
+  const dx = e.touches[0].clientX - t0[0], dy = e.touches[0].clientY - t0[1]; if (!dir && Math.hypot(dx, dy) > 9) dir = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y'
+  const m = v => Math.sign(v) * 46 * (1 - Math.exp(-Math.abs(v) / 110)); if (dir && !zoom) segui(dir === 'x' ? m(dx) : 0, dir === 'y' ? m(dy) : 0)
+}, { passive: false })
+addEventListener('touchend', e => {
+  segui(0, 0); if (!t0) return; const c = e.changedTouches[0], ax = Math.abs(c.clientX - t0[0]), ay = Math.abs(c.clientY - t0[1]); dir ||= Math.hypot(ax, ay) > 9 ? ax > ay * 1.1 ? 'x' : 'y' : null; if (!dir) return; const v = dir === 'x' ? c.clientX - t0[0] : c.clientY - t0[1], svelto = Math.abs(v) / Math.max(1, performance.now() - ts) > .35; t0 = null
+  if (Math.abs(v) < (svelto ? 18 : 46) || performance.now() - lastStep < 280) return; lastStep = performance.now()
+  if (zoom) return zoomTo(null); dir === 'x' ? room(sub[row] - Math.sign(v)) : tappa(-Math.sign(v))
+}, { passive: true })
+addEventListener('touchcancel', () => { t0 = null; segui(0, 0) }, { passive: true })
 addEventListener('keydown', e => { if (dlg.open) return; if (e.key === 'ArrowRight') room(sub[row] + 1); else if (e.key === 'ArrowLeft') room(sub[row] - 1); else if (e.key === 'Escape') zoomTo(null) })
 // se ci si ferma a meta' strada, si completa il passo da soli
 let idle = 0; addEventListener('scroll', () => { if (zoom && Math.abs(scrollY - zoomY) > 40) zoomTo(null); clearTimeout(idle); idle = setTimeout(() => { const i = at(), y = scrollY, a = stopScroll(i) + innerHeight * .35; if (i < ROWS.length - 1 && y > a) { const b = stopScroll(i + 1); scrollTo({ top: y - a > (b - a) * .3 ? b : stopScroll(i), behavior: calm ? 'auto' : 'smooth' }) } }, touch ? 260 : 420) }, { passive: true })
@@ -117,7 +132,7 @@ async function start () {
   // sul telefono si mette davanti allo schermo, altrimenti di fianco
   const stand = (s, port) => { const v = tvs[s.tv]; if (!port) return s.at; const o = Math.min(v.w / 2 + .42, Math.max(v.w / 2 - .3, .62)), q = v.C.clone().addScaledVector(v.N, 1.05).addScaledVector(v.R, -o); return [q.x, -q.z] }
   let port = portrait(), path = buildPath(port, stand)
-  addEventListener('resize', () => { size(); if (port !== portrait()) { port = portrait(); path = buildPath(port, stand) } }); size()
+  addEventListener('resize', () => { size(); if (port !== portrait()) { port = portrait(); path = buildPath(port, stand) } if (touch && !libero()) scrollTo({ top: stopScroll(row), behavior: 'instant' }) }); size()
   const S = { r: 0, u: 0, z: ROWS[0].z } // la "carota": un passo avanti lungo il percorso
   const target = () => {
     const y = scrollY, i = at(); if (i !== row) { voce?.parti(Math.abs(i - row) > 1 ? 'salto' : i > row ? 'avanti' : 'indietro'); sub[row] = 0; row = i; zoomTo(null) }
